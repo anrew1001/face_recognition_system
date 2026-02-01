@@ -1,0 +1,5 @@
+{
+  "liveness_enabled": false,
+  "detection_threshold": 0.6,
+  "similarity_threshold": 0.5
+}

@@ -1,0 +1,14 @@
+# Security
+*.key
+*.enc
+.face_db_key
+#
+## Python & PyCharm
+__pycache__/
+*.pyc
+.idea/
+venv/
+#
+## Data
+*.npz
+database/alenv automatically
