@@ -1111,7 +1111,7 @@ class RecognitionScreen(BaseScreen):
         # Это гарантирует, что изменения настроек применяются без перезапуска
         self._reload_settings()
 
-        # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Проверяем, изменилась ли модель в настройках
+        # ✅ ИСПРАВЛЕНИЕ: Проверяем, изменилась ли модель в настройках
         # Если изменилась - перезагружаем модель (эмбеддинги от разных моделей несовместимы!)
         settings_model_name = settings.get("model_name", "buffalo_l")
         if self.model is not None and self._loaded_model_name != settings_model_name:
@@ -1131,40 +1131,11 @@ class RecognitionScreen(BaseScreen):
         if self.model is not None:
             self._reload_database()
 
-        # ✅ НОВОЕ: Получаем модель из метаданных базы данных (не из настроек!)
-        # Это показывает РЕАЛЬНО используемую модель для распознавания
-        settings_model = settings.get("model_name", "buffalo_l")
-        db_model = None
-
-        # Проверяем что БД инициализирована
-        if hasattr(self, 'db') and self.db:
-            db_model = self.db.get_database_model_name()
-            logger.info(f"Database model_name from metadata: {db_model}")
-        else:
-            logger.warning("Database not initialized")
-
-        if db_model:
-            # База данных содержит информацию о модели - используем её
-            if hasattr(self, 'status_bar') and self.status_bar:
-                # Проверяем совпадение с настройками и добавляем индикатор
-                if db_model != settings_model:
-                    # Несоответствие: показываем предупреждение
-                    display_text = f"{db_model} [!] (настройки: {settings_model})"
-                    self.status_bar.update_model_name(display_text)
-                    logger.warning(f"Model mismatch: DB={db_model}, Settings={settings_model}")
-                else:
-                    # Соответствие: просто показываем модель
-                    self.status_bar.update_model_name(db_model)
-                    logger.info(f"Model match: DB and Settings both use {db_model}")
-
-                logger.info(f"StatusBar updated with DB model display")
-        else:
-            # База данных не содержит информацию о модели (старый формат)
-            # Показываем модель из настроек как fallback с пометкой
-            logger.warning(f"Database does not contain model metadata, using settings fallback: {settings_model}")
-            if hasattr(self, 'status_bar') and self.status_bar:
-                display_text = f"{settings_model} [формат БД устарел]"
-                self.status_bar.update_model_name(display_text)
+        # ✅ УПРОЩЕНО: Модель в Settings ВСЕГДА совпадает с БД благодаря защите в Settings
+        # Просто показываем текущую модель без проверок
+        if hasattr(self, 'status_bar') and self.status_bar:
+            self.status_bar.update_model_name(settings_model_name)
+            logger.info(f"StatusBar updated with model: {settings_model_name}")
 
         # Запускаем камеру
         self._start_camera()
