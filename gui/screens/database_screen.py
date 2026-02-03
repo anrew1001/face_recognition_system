@@ -883,10 +883,14 @@ class DatabaseScreen(BaseScreen):
 
             logger.info(f"Deleting all {identity_count} identities from database...")
 
-            # Удаляем все из базы данных (используем внутренний API)
+            # ✅ ИСПРАВЛЕНИЕ: Удаляем все из базы данных, включая метаданные
             with self.db._lock:
                 self.db._identities.clear()
                 self.db._fingerprints.clear()
+                # ВАЖНО: Очищаем глобальные метаданные (включая model_name)
+                # иначе они останутся в файле БД и будут помехой при загрузке ZIP
+                self.db._global_metadata.clear()
+                logger.info(f"Cleared global metadata to allow fresh model selection")
 
             logger.info(f"Cleared {identity_count} identities from memory")
 
