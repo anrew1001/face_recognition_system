@@ -120,6 +120,19 @@ class DatabaseScreen(BaseScreen):
         )
         title_label.pack(side="left", padx=20)
 
+        # Кнопка удаления всех (справа, перед синхронизацией)
+        self.delete_all_button = ctk.CTkButton(
+            header_frame,
+            text="🗑️ Удалить всех",
+            font=("Roboto", 14, "bold"),
+            fg_color=RED_DANGER,
+            hover_color="#A82835",
+            command=self._on_delete_all_clicked,
+            width=160,
+            height=40
+        )
+        self.delete_all_button.pack(side="right", padx=(0, 10))
+
         # Кнопка синхронизации (справа)
         self.sync_db_button = ctk.CTkButton(
             header_frame,
@@ -718,6 +731,289 @@ class DatabaseScreen(BaseScreen):
         except Exception as e:
             logger.error(f"Failed to delete identity '{name}': {e}", exc_info=True)
             dialog.destroy()
+
+    def _on_delete_all_clicked(self):
+        """Обработчик нажатия кнопки удаления всех пользователей."""
+        # Проверяем, есть ли пользователи для удаления
+        identities = self.db.list_identities()
+        if not identities:
+            # База пуста - показываем информационное сообщение
+            dialog = ctk.CTkToplevel(self)
+            dialog.title("База данных пуста")
+            dialog.geometry("350x150")
+            dialog.transient(self)
+            dialog.grab_set()
+
+            # Центрируем окно
+            dialog.update_idletasks()
+            x = (dialog.winfo_screenwidth() // 2) - (350 // 2)
+            y = (dialog.winfo_screenheight() // 2) - (150 // 2)
+            dialog.geometry(f"+{x}+{y}")
+
+            # Сообщение
+            message_label = ctk.CTkLabel(
+                dialog,
+                text="База данных уже пуста.\nНет записей для удаления.",
+                font=("Roboto", 14),
+                text_color=LIGHT_TEXT,
+                justify="center"
+            )
+            message_label.pack(pady=(30, 20))
+
+            # Кнопка OK
+            ok_button = ctk.CTkButton(
+                dialog,
+                text="OK",
+                font=("Roboto", 12),
+                fg_color=CYAN_ACCENT,
+                hover_color=CYAN_HOVER,
+                command=dialog.destroy,
+                width=100,
+                height=35
+            )
+            ok_button.pack(pady=10)
+            return
+
+        # Показываем диалог подтверждения
+        self._show_delete_all_confirmation_dialog(identities)
+
+    def _show_delete_all_confirmation_dialog(self, identities: dict):
+        """
+        Показывает диалог подтверждения удаления всех пользователей.
+
+        Args:
+            identities: Словарь идентичностей (имя -> количество эмбеддингов)
+        """
+        identity_count = len(identities)
+        total_embeddings = sum(identities.values())
+
+        # Создаем диалоговое окно
+        dialog = ctk.CTkToplevel(self)
+        dialog.title("Подтверждение удаления всех")
+        dialog.geometry("450x280")
+        dialog.transient(self)
+        dialog.grab_set()
+
+        # Центрируем окно
+        dialog.update_idletasks()
+        x = (dialog.winfo_screenwidth() // 2) - (450 // 2)
+        y = (dialog.winfo_screenheight() // 2) - (280 // 2)
+        dialog.geometry(f"+{x}+{y}")
+
+        # Заголовок с иконкой предупреждения
+        header_label = ctk.CTkLabel(
+            dialog,
+            text="⚠️  ВНИМАНИЕ",
+            font=("Roboto", 16, "bold"),
+            text_color=RED_DANGER
+        )
+        header_label.pack(pady=(20, 10))
+
+        # Сообщение
+        message_label = ctk.CTkLabel(
+            dialog,
+            text=f"Вы уверены, что хотите удалить\nВСЕ {identity_count} пользователей из базы данных?",
+            font=("Roboto", 14),
+            text_color=LIGHT_TEXT,
+            justify="center"
+        )
+        message_label.pack(pady=(0, 15))
+
+        # Информация
+        info_label = ctk.CTkLabel(
+            dialog,
+            text=f"Будет удалено:\n• {identity_count} пользователей\n• {total_embeddings} эмбеддингов",
+            font=("Roboto", 12),
+            text_color=SECONDARY_TEXT,
+            justify="center"
+        )
+        info_label.pack(pady=(0, 15))
+
+        # Warning
+        warning_label = ctk.CTkLabel(
+            dialog,
+            text="Это действие необратимо!",
+            font=("Roboto", 12, "bold"),
+            text_color=RED_DANGER,
+            justify="center"
+        )
+        warning_label.pack(pady=(0, 20))
+
+        # Кнопки
+        button_frame = ctk.CTkFrame(dialog, fg_color="transparent")
+        button_frame.pack(pady=10)
+
+        # Кнопка отмены
+        cancel_button = ctk.CTkButton(
+            button_frame,
+            text="Отмена",
+            font=("Roboto", 12),
+            fg_color=CYAN_ACCENT,
+            hover_color=CYAN_HOVER,
+            command=dialog.destroy,
+            width=120,
+            height=40
+        )
+        cancel_button.pack(side="left", padx=10)
+
+        # Кнопка подтверждения
+        confirm_button = ctk.CTkButton(
+            button_frame,
+            text="Удалить всех",
+            font=("Roboto", 12, "bold"),
+            fg_color=RED_DANGER,
+            hover_color="#A82835",
+            command=lambda: self._perform_delete_all(dialog),
+            width=140,
+            height=40
+        )
+        confirm_button.pack(side="left", padx=10)
+
+    def _perform_delete_all(self, dialog: ctk.CTkToplevel):
+        """
+        Выполняет удаление всех пользователей из базы данных.
+
+        Args:
+            dialog: Диалоговое окно для закрытия
+        """
+        try:
+            # Получаем список всех идентичностей до удаления (для логирования)
+            identities_to_delete = list(self.db._identities.keys())
+            identity_count = len(identities_to_delete)
+
+            logger.info(f"Deleting all {identity_count} identities from database...")
+
+            # Удаляем все из базы данных (используем внутренний API)
+            with self.db._lock:
+                self.db._identities.clear()
+                self.db._fingerprints.clear()
+
+            logger.info(f"Cleared {identity_count} identities from memory")
+
+            # Сохраняем изменения в файл
+            passphrase = get_passphrase()
+            self.db.save(self.db_path, passphrase=passphrase)
+            logger.info("Database saved after clearing all identities")
+
+            # Закрываем диалог
+            dialog.destroy()
+
+            # Обновляем UI
+            self.selected_identity = None
+            self._populate_identity_list()
+            self._show_empty_detail_state()
+            self._update_statistics()
+
+            logger.info(f"All {identity_count} identities deleted successfully")
+
+            # Показываем сообщение об успехе
+            self._show_delete_all_success_dialog(identity_count)
+
+        except Exception as e:
+            logger.error(f"Failed to delete all identities: {e}", exc_info=True)
+            dialog.destroy()
+
+            # Показываем сообщение об ошибке
+            error_dialog = ctk.CTkToplevel(self)
+            error_dialog.title("Ошибка удаления")
+            error_dialog.geometry("400x180")
+            error_dialog.transient(self)
+            error_dialog.grab_set()
+
+            # Центрируем окно
+            error_dialog.update_idletasks()
+            x = (error_dialog.winfo_screenwidth() // 2) - (400 // 2)
+            y = (error_dialog.winfo_screenheight() // 2) - (180 // 2)
+            error_dialog.geometry(f"+{x}+{y}")
+
+            # Сообщение об ошибке
+            error_label = ctk.CTkLabel(
+                error_dialog,
+                text="❌ Не удалось удалить все пользователей",
+                font=("Roboto", 14, "bold"),
+                text_color=RED_DANGER
+            )
+            error_label.pack(pady=(20, 10))
+
+            error_msg_label = ctk.CTkLabel(
+                error_dialog,
+                text=str(e),
+                font=("Roboto", 11),
+                text_color=SECONDARY_TEXT,
+                wraplength=350
+            )
+            error_msg_label.pack(pady=(0, 15), padx=20)
+
+            # Кнопка OK
+            ok_button = ctk.CTkButton(
+                error_dialog,
+                text="OK",
+                font=("Roboto", 12),
+                fg_color=CYAN_ACCENT,
+                hover_color=CYAN_HOVER,
+                command=error_dialog.destroy,
+                width=100,
+                height=35
+            )
+            ok_button.pack(pady=10)
+
+    def _show_delete_all_success_dialog(self, count: int):
+        """
+        Показывает диалог успешного удаления всех пользователей.
+
+        Args:
+            count: Количество удаленных пользователей
+        """
+        dialog = ctk.CTkToplevel(self)
+        dialog.title("Удаление выполнено")
+        dialog.geometry("400x200")
+        dialog.transient(self)
+        dialog.grab_set()
+
+        # Центрируем окно
+        dialog.update_idletasks()
+        x = (dialog.winfo_screenwidth() // 2) - (400 // 2)
+        y = (dialog.winfo_screenheight() // 2) - (200 // 2)
+        dialog.geometry(f"+{x}+{y}")
+
+        # Иконка успеха
+        icon_label = ctk.CTkLabel(
+            dialog,
+            text="✅",
+            font=("Roboto", 48)
+        )
+        icon_label.pack(pady=(15, 10))
+
+        # Сообщение об успехе
+        message_label = ctk.CTkLabel(
+            dialog,
+            text=f"Все {count} пользователей удалены",
+            font=("Roboto", 14, "bold"),
+            text_color=LIGHT_TEXT
+        )
+        message_label.pack(pady=5)
+
+        # Подтверждение
+        info_label = ctk.CTkLabel(
+            dialog,
+            text="База данных теперь пуста",
+            font=("Roboto", 12),
+            text_color=SECONDARY_TEXT
+        )
+        info_label.pack(pady=(0, 20))
+
+        # Кнопка OK
+        ok_button = ctk.CTkButton(
+            dialog,
+            text="OK",
+            font=("Roboto", 12),
+            fg_color=CYAN_ACCENT,
+            hover_color=CYAN_HOVER,
+            command=dialog.destroy,
+            width=100,
+            height=35
+        )
+        ok_button.pack(pady=10)
 
     def _update_statistics(self):
         """Обновляет статистику в StatusBar."""

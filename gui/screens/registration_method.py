@@ -57,7 +57,7 @@ class RegistrationMethodScreen(BaseScreen):
         methods = [
             {
                 "title": "Захват через камеру",
-                "description": "Сделайте 3 фотографии: анфас, влево, вправо",
+                "description": "Сделайте 3 фото: прямо в камеру, немного вверх, немного вниз",
                 "command": self.select_camera_registration,
                 "enabled": True
             },

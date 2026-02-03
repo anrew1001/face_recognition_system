@@ -101,6 +101,7 @@ class RecognitionScreen(BaseScreen):
 
         # Компоненты распознавания
         self.model = None  # InsightFace FaceAnalysis
+        self._loaded_model_name = None  # Отслеживание текущей загруженной модели
         self.db = IdentityDatabase(max_embeddings_per_identity=5)
 
         # Загружаем настройку liveness из SettingsManager
@@ -358,6 +359,10 @@ class RecognitionScreen(BaseScreen):
                 f"✓ InsightFace loaded: model={model_name}, det_size={self.DETECTION_SIZE}, "
                 f"ctx_id={self.CTX_ID}"
             )
+
+            # ✅ ИСПРАВЛЕНИЕ: Сохраняем имя загруженной модели для отслеживания изменений
+            self._loaded_model_name = model_name
+            logger.info(f"Loaded model name saved: {self._loaded_model_name}")
 
             # Обновление StatusBar
             self.status_bar.update_model_name(model_name)
@@ -1105,6 +1110,21 @@ class RecognitionScreen(BaseScreen):
         # ИСПРАВЛЕНИЕ: Перезагружаем настройки при каждом показе экрана
         # Это гарантирует, что изменения настроек применяются без перезапуска
         self._reload_settings()
+
+        # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Проверяем, изменилась ли модель в настройках
+        # Если изменилась - перезагружаем модель (эмбеддинги от разных моделей несовместимы!)
+        settings_model_name = settings.get("model_name", "buffalo_l")
+        if self.model is not None and self._loaded_model_name != settings_model_name:
+            logger.warning(
+                f"Model changed: {self._loaded_model_name} -> {settings_model_name}. "
+                f"Reloading model to ensure correct recognition."
+            )
+            # Сбрасываем текущую модель
+            self.model = None
+            # Перезагружаем модель
+            if not self._setup_pipeline():
+                logger.error("Failed to reload model after settings change")
+                return
 
         # ИСПРАВЛЕНИЕ: Перезагружаем базу данных при каждом показе экрана
         # Это гарантирует, что новые пользователи видны после регистрации

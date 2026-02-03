@@ -145,7 +145,7 @@ class ManualRegistrationScreen(BaseScreen):
         slots_container.pack(fill="x", padx=SPACE_LG, pady=(0, SPACE_LG))
 
         self.photo_slots = []
-        photo_labels = ["Фото 1: Анфас", "Фото 2: Поворот влево", "Фото 3: Поворот вправо"]
+        photo_labels = ["Фото 1: Прямо в камеру", "Фото 2: Немного вверх", "Фото 3: Немного вниз"]
 
         for i in range(3):
             slot = self.create_photo_slot(slots_container, i, photo_labels[i])
