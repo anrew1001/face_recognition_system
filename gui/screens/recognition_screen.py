@@ -1134,6 +1134,16 @@ class RecognitionScreen(BaseScreen):
         # ✅ УПРОЩЕНО: Модель в Settings ВСЕГДА совпадает с БД благодаря защите в Settings
         # Просто показываем текущую модель без проверок
         if hasattr(self, 'status_bar') and self.status_bar:
+            # Также проверяем модель в БД для отладки
+            if hasattr(self, 'db') and self.db:
+                db_model = self.db.get_database_model_name()
+                logger.info(f"🔍 RECOGNITION SCREEN MODEL CHECK:")
+                logger.info(f"  Settings model: {settings_model_name}")
+                logger.info(f"  Database model: {db_model}")
+                logger.info(f"  Loaded model: {self._loaded_model_name}")
+                if db_model and db_model != settings_model_name:
+                    logger.warning(f"⚠️  MODEL MISMATCH! DB has {db_model} but settings has {settings_model_name}")
+
             self.status_bar.update_model_name(settings_model_name)
             logger.info(f"StatusBar updated with model: {settings_model_name}")
 

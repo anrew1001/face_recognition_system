@@ -508,23 +508,27 @@ class ManualRegistrationScreen(BaseScreen):
             current_model = settings.get("model_name", "buffalo_l")
             db_model = db.get_database_model_name()
 
-            logger.info(f"=== MODEL METADATA UPDATE ===")
+            logger.info(f"=== MANUAL REGISTRATION: MODEL METADATA UPDATE ===")
             logger.info(f"Current settings model: {current_model}")
             logger.info(f"Database model before update: {db_model}")
+            logger.info(f"Current DB global metadata: {db._global_metadata}")
 
             # Всегда обновляем model_name (не только для новых БД)
             db.set_global_metadata("model_name", current_model)
+            logger.info(f"✓ Set model_name to: {current_model}")
 
             # Устанавливаем created_at только для новой БД
             if not db.get_global_metadata("created_at"):
                 from datetime import datetime
                 db.set_global_metadata("created_at", datetime.now().isoformat())
-                logger.info(f"Set created_at for new database")
+                logger.info(f"✓ Set created_at for new database")
 
             logger.info(f"Database model after update: {db.get_database_model_name()}")
-            logger.info(f"============================")
+            logger.info(f"DB global metadata after update: {db._global_metadata}")
+            logger.info(f"==================================================")
 
             db.save(db_path, passphrase=passphrase)
+            logger.info(f"✓ Saved with model: {current_model}")
 
             self.loading_overlay.hide()
 

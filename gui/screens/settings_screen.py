@@ -924,10 +924,14 @@ class SettingsScreen(BaseScreen):
 
             if encrypted_path.exists() or db_path.exists():
                 db.load(str(db_path), passphrase=passphrase)
+                logger.info(f"Database loaded for model check")
+            else:
+                logger.info(f"Database file does not exist - starting with empty DB")
         except Exception as e:
             logger.warning(f"Could not load database for model check: {e}")
 
         identities_count = len(db.list_identities())
+        logger.info(f"🔍 Model change protection check: {identities_count} identities in DB")
 
         # Если БД не пуста И модель изменилась - показываем диалог защиты
         if identities_count > 0 and model_name != old_model:
