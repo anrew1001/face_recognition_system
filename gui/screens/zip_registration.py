@@ -223,9 +223,14 @@ class ZIPRegistrationScreen(BaseScreen):
         self.update_idletasks()
 
         try:
-            # Загрузить модель если нужно
-            if self.model is None:
+            # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Перезагружаем модель перед обработкой
+            # Это гарантирует что мы используем текущую модель из Settings, а не кешированную
+            # (на случай если пользователь изменил модель после открытия экрана)
+            current_model = settings.get("model_name", "buffalo_l")
+            if self.model is None or (hasattr(self, '_loaded_model_name') and self._loaded_model_name != current_model):
+                logger.info(f"Reloading model before ZIP processing: {current_model}")
                 self._load_model()
+            self._loaded_model_name = current_model
 
             # Обработка архива
             results = self.process_zip_file(self.selected_zip_path)

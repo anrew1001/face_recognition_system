@@ -435,6 +435,15 @@ class ManualRegistrationScreen(BaseScreen):
             messagebox.showerror("Ошибка", "Не все фотографии валидны")
             return
 
+        # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Перезагружаем модель перед регистрацией
+        # Это гарантирует что мы используем текущую модель из Settings, а не кешированную
+        # (на случай если пользователь изменил модель после выбора фоток)
+        current_model = settings.get("model_name", "buffalo_l")
+        if self.model is None or (hasattr(self, '_loaded_model_name') and self._loaded_model_name != current_model):
+            logger.info(f"Reloading model before registration: {current_model}")
+            self._load_model()
+        self._loaded_model_name = current_model
+
         # Финальная проверка на дубликат перед регистрацией
         from database.identity_db import IdentityDatabase
         from config.encryption_config import get_passphrase

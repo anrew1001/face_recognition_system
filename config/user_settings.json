@@ -4,5 +4,5 @@
   "similarity_threshold": 0.5,
   "recognition_display_mode": "full",
   "show_similarity_score": false,
-  "model_name": "buffalo_l"
+  "model_name": "buffalo_sc"
 }
