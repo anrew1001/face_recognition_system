@@ -401,8 +401,11 @@ class ZIPRegistrationScreen(BaseScreen):
                     for photo in valid_photos:
                         faces = self.model.get(photo)
                         if len(faces) > 0:
-                            embedding = faces[0].normed_embedding
-                            embeddings.append(embedding)
+                            # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Используем тот же метод нормализации что и в build_database.py
+                            # Нормализуем с float64 для точности, потом конвертируем в float32
+                            # Это обеспечивает совместимость embeddings для matching
+                            embedding = faces[0].embedding / np.linalg.norm(faces[0].embedding)
+                            embeddings.append(embedding.astype(np.float32))
                         else:
                             results["errors"].append({
                                 "mesh_id": mesh_id,

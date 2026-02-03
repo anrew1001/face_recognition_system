@@ -749,16 +749,15 @@ class RecognitionScreen(BaseScreen):
         db_is_empty = len(self.db.list_identities()) == 0
 
         for idx, face in enumerate(faces):
-            # Извлечение embedding (уже вычислен InsightFace)
-            embedding = face.embedding.astype(np.float32)
-
-            # Нормализация embedding
-            norm = np.linalg.norm(embedding)
-            if norm > 1e-10:
-                embedding = embedding / norm
-            else:
+            # ✅ ИСПРАВЛЕНИЕ: Используем тот же метод нормализации что и в build_database.py и registration методах
+            # Нормализуем с float64 для точности, потом конвертируем в float32
+            # Это обеспечивает совместимость embeddings для matching
+            norm = np.linalg.norm(face.embedding)
+            if norm < 1e-10:
                 logger.warning("Face embedding has near-zero norm")
                 continue
+
+            embedding = (face.embedding / norm).astype(np.float32)
 
             # Поиск в базе данных с получением metadata
             match_text = self.TEXT_UNKNOWN
