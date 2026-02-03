@@ -36,6 +36,10 @@ class SettingsScreen(BaseScreen):
     def __init__(self, parent, main_window):
         super().__init__(parent, main_window)
 
+        # ✅ Флаг для контроля когда срабатывает callback изменения модели
+        # Используется чтобы избежать рекурсии при программной установке значения
+        self._ignore_model_change_callback = False
+
         # ✅ НОВОЕ: Управление Sync Server
         self.sync_server_process = None
         self.server_running = False
@@ -683,7 +687,12 @@ class SettingsScreen(BaseScreen):
         logger.info(f"=== SETTINGS LOAD DEBUG ===")
         logger.info(f"Loading model from settings: {model_name}")
         logger.info(f"Current dropdown value BEFORE set: {self.model_option_menu.get()}")
+
+        # ✅ ИСПРАВЛЕНИЕ: Не вызываем callback при инициализации
+        self._ignore_model_change_callback = True
         self.model_option_menu.set(model_name)
+        self._ignore_model_change_callback = False
+
         logger.info(f"Current dropdown value AFTER set: {self.model_option_menu.get()}")
         logger.info(f"Settings file content: {settings.get_all()}")
         logger.info(f"==========================")
@@ -893,6 +902,11 @@ class SettingsScreen(BaseScreen):
         Args:
             model_name: Название выбранной модели
         """
+        # ✅ Игнорируем callback если он вызван программно (при восстановлении старого значения)
+        if self._ignore_model_change_callback:
+            logger.debug("Model change callback ignored (flag set)")
+            return
+
         old_model = settings.get('model_name', 'buffalo_l')
 
         logger.info(f"=== MODEL CHANGE CALLBACK TRIGGERED ===")
@@ -921,8 +935,10 @@ class SettingsScreen(BaseScreen):
                 f"Model change blocked: DB not empty ({identities_count} identities). "
                 f"Old={old_model}, New={model_name}"
             )
-            # Отменяем смену модели в UI (возвращаем старое значение)
+            # Отменяем смену модели в UI (возвращаем старое значение без вызова callback)
+            self._ignore_model_change_callback = True
             self.model_option_menu.set(old_model)
+            self._ignore_model_change_callback = False
             # Показываем диалог защиты
             self._show_model_change_protection_dialog(old_model, model_name, identities_count)
             return
