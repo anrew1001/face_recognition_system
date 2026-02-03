@@ -16,6 +16,8 @@ from config.colors import *
 from config.spacing import *
 from config.typography import *
 from config.settings_manager import settings
+from config.encryption_config import get_passphrase
+from database import IdentityDatabase
 from core.sync_client import SyncClient
 
 logger = logging.getLogger(__name__)
@@ -761,17 +763,171 @@ class SettingsScreen(BaseScreen):
         self.status_bar.update_status(f"Отображение сходства {status}")
         logger.info(f"Show similarity toggled: {show}")
 
+    def _show_model_change_protection_dialog(self, old_model: str, new_model: str, identities_count: int):
+        """
+        Показывает диалог защиты при попытке смены модели с непустой БД.
+
+        Args:
+            old_model: Текущая модель
+            new_model: Новая модель
+            identities_count: Количество идентичностей в БД
+        """
+        dialog = ctk.CTkToplevel(self)
+        dialog.title("Защита от смены модели")
+        dialog.geometry("550x380")
+        dialog.transient(self)
+        dialog.grab_set()
+        dialog.resizable(False, False)
+
+        # Центрируем окно
+        dialog.update_idletasks()
+        x = (dialog.winfo_screenwidth() // 2) - (550 // 2)
+        y = (dialog.winfo_screenheight() // 2) - (380 // 2)
+        dialog.geometry(f"+{x}+{y}")
+
+        # Иконка предупреждения
+        icon_label = ctk.CTkLabel(
+            dialog,
+            text="🔒",
+            font=("Roboto", 48)
+        )
+        icon_label.pack(pady=(20, 10))
+
+        # Заголовок
+        title_label = ctk.CTkLabel(
+            dialog,
+            text="Невозможно изменить модель",
+            font=("Roboto", 16, "bold"),
+            text_color=RED_DANGER
+        )
+        title_label.pack(pady=(0, 10))
+
+        # Описание проблемы
+        desc_label = ctk.CTkLabel(
+            dialog,
+            text=f"База данных содержит {identities_count} пользователей,\nсозданных с моделью '{old_model}'.",
+            font=("Roboto", 13),
+            text_color=LIGHT_TEXT,
+            justify="center"
+        )
+        desc_label.pack(pady=(0, 15))
+
+        # Информация
+        info_label = ctk.CTkLabel(
+            dialog,
+            text="Эмбеддинги от разных моделей\nнесовместимы и не будут распознаны.",
+            font=("Roboto", 12),
+            text_color=SECONDARY_TEXT,
+            justify="center"
+        )
+        info_label.pack(pady=(0, 20))
+
+        # Разделитель
+        separator = ctk.CTkFrame(dialog, fg_color="#333333", height=1)
+        separator.pack(fill="x", padx=20, pady=10)
+
+        # Решение
+        solution_label = ctk.CTkLabel(
+            dialog,
+            text="Решение:",
+            font=("Roboto", 12, "bold"),
+            text_color=LIGHT_TEXT
+        )
+        solution_label.pack(anchor="w", padx=25, pady=(10, 8))
+
+        solution_steps = ctk.CTkLabel(
+            dialog,
+            text="1. Перейдите в 'Управление БД'\n"
+                 "2. Нажмите кнопку 'Удалить всех'\n"
+                 "3. Вернитесь сюда и измените модель",
+            font=("Roboto", 11),
+            text_color=SECONDARY_TEXT,
+            justify="left"
+        )
+        solution_steps.pack(anchor="w", padx=40, pady=(0, 20))
+
+        # Кнопки
+        button_frame = ctk.CTkFrame(dialog, fg_color="transparent")
+        button_frame.pack(fill="x", padx=20, pady=(0, 20))
+
+        # Кнопка "Перейти в Управление БД"
+        db_button = ctk.CTkButton(
+            button_frame,
+            text="📊 Управление БД",
+            font=("Roboto", 12, "bold"),
+            fg_color=CYAN_ACCENT,
+            hover_color=CYAN_HOVER,
+            command=lambda: self._go_to_database_screen(dialog),
+            height=40
+        )
+        db_button.pack(fill="x", pady=(0, 10))
+
+        # Кнопка "Отмена"
+        cancel_button = ctk.CTkButton(
+            button_frame,
+            text="Отмена",
+            font=("Roboto", 12),
+            fg_color=BG_TERTIARY,
+            hover_color="#444444",
+            command=dialog.destroy,
+            height=40
+        )
+        cancel_button.pack(fill="x")
+
+    def _go_to_database_screen(self, dialog):
+        """
+        Переходит на экран управления БД и закрывает диалог.
+
+        Args:
+            dialog: Диалоговое окно для закрытия
+        """
+        dialog.destroy()
+        logger.info("Navigating to Database Screen for cleanup")
+        self.main_window.show_screen("database")
+
     def _on_model_change(self, model_name: str):
         """
         Обработчик изменения модели распознавания.
+        Проверяет, может ли быть изменена модель (БД должна быть пуста).
 
         Args:
             model_name: Название выбранной модели
         """
+        old_model = settings.get('model_name', 'buffalo_l')
+
         logger.info(f"=== MODEL CHANGE CALLBACK TRIGGERED ===")
         logger.info(f"New model selected: {model_name}")
-        logger.info(f"Old model in settings: {settings.get('model_name', 'NOT SET')}")
+        logger.info(f"Old model in settings: {old_model}")
 
+        # ✅ ЗАЩИТА: Проверяем, не пуста ли БД
+        db = IdentityDatabase(max_embeddings_per_identity=5)
+        db_path = Path("data/identities.npz")
+
+        try:
+            # Загружаем БД для проверки
+            passphrase = get_passphrase()
+            encrypted_path = db_path.with_suffix(db_path.suffix + '.enc')
+
+            if encrypted_path.exists() or db_path.exists():
+                db.load(str(db_path), passphrase=passphrase)
+        except Exception as e:
+            logger.warning(f"Could not load database for model check: {e}")
+
+        identities_count = len(db.list_identities())
+
+        # Если БД не пуста И модель изменилась - показываем диалог защиты
+        if identities_count > 0 and model_name != old_model:
+            logger.warning(
+                f"Model change blocked: DB not empty ({identities_count} identities). "
+                f"Old={old_model}, New={model_name}"
+            )
+            # Отменяем смену модели в UI (возвращаем старое значение)
+            self.model_option_menu.set(old_model)
+            # Показываем диалог защиты
+            self._show_model_change_protection_dialog(old_model, model_name, identities_count)
+            return
+
+        # БД пуста или модель не изменилась - разрешаем смену
         settings.set("model_name", model_name)
         settings.save()
 
