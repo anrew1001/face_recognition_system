@@ -127,7 +127,7 @@ class IdentityDatabase:
 
             # Get existing embeddings or start fresh
             existing = self._identities.get(name, [])
-            # ✅ ИСПРАВЛЕНИЕ: Конвертируем numpy array в list (после загрузки из файла)
+            # [OK] ИСПРАВЛЕНИЕ: Конвертируем numpy array в list (после загрузки из файла)
             if isinstance(existing, np.ndarray):
                 existing = list(existing)
             existing.append(embedding_result.embedding)

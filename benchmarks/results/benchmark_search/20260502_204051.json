@@ -1,0 +1,58 @@
+{
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-15.7.5-arm64-arm-64bit",
+    "processor": "arm",
+    "embedding_dim": 512,
+    "threshold": 2.0,
+    "max_embeddings_per_identity": 1,
+    "seed": 42
+  },
+  "benchmark_scope": "synthetic embeddings only, no GUI, no camera capture, no drawing, no database search quality",
+  "results": [
+    {
+      "db_size": 100,
+      "queries": 500,
+      "qps": 3767.44133197195,
+      "runs": 500,
+      "mean_ms": 0.26543213600000004,
+      "median_ms": 0.263125,
+      "p95_ms": 0.2795816,
+      "min_ms": 0.259584,
+      "max_ms": 0.33975
+    },
+    {
+      "db_size": 500,
+      "queries": 500,
+      "qps": 774.3715611214052,
+      "runs": 500,
+      "mean_ms": 1.2913697379999998,
+      "median_ms": 1.2848125,
+      "p95_ms": 1.3272764499999996,
+      "min_ms": 1.268458,
+      "max_ms": 1.440834
+    },
+    {
+      "db_size": 3000,
+      "queries": 500,
+      "qps": 129.2071052873621,
+      "runs": 500,
+      "mean_ms": 7.73951245,
+      "median_ms": 7.690854,
+      "p95_ms": 8.099167,
+      "min_ms": 7.582208,
+      "max_ms": 8.443583
+    },
+    {
+      "db_size": 10000,
+      "queries": 500,
+      "qps": 37.715675792715615,
+      "runs": 500,
+      "mean_ms": 26.514174251999997,
+      "median_ms": 26.4848545,
+      "p95_ms": 26.89122295,
+      "min_ms": 25.972333,
+      "max_ms": 32.388209
+    }
+  ]
+}

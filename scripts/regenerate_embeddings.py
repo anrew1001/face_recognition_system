@@ -33,7 +33,7 @@ def regenerate_embeddings(photos_dir: str, model_name: str = "buffalo_s"):
     print(f"Загрузка модели {model_name}...")
     model = FaceAnalysis(allowed_modules=['detection', 'recognition'])
     model.prepare(ctx_id=-1, det_size=(640, 640))
-    print(f"✓ Модель загружена")
+    print(f"[OK] Модель загружена")
 
     # Загрузить существующую БД (для метаданных)
     db = IdentityDatabase()
@@ -42,9 +42,9 @@ def regenerate_embeddings(photos_dir: str, model_name: str = "buffalo_s"):
 
     try:
         db.load(db_path, passphrase=passphrase)
-        print(f"✓ Загружена существующая БД: {len(db.list_identities())} идентичностей")
+        print(f"[OK] Загружена существующая БД: {len(db.list_identities())} идентичностей")
     except:
-        print("⚠ БД не найдена, создается новая")
+        print("WARNING БД не найдена, создается новая")
 
     # Создать новую БД для регенерированных embeddings
     new_db = IdentityDatabase()
@@ -58,10 +58,10 @@ def regenerate_embeddings(photos_dir: str, model_name: str = "buffalo_s"):
         photos = list(user_dir.glob("*.jpg")) + list(user_dir.glob("*.png"))
 
         if not photos:
-            print(f"⚠ Нет фото для {name}")
+            print(f"WARNING Нет фото для {name}")
             continue
 
-        print(f"\n📸 Обработка: {name}")
+        print(f"\n Обработка: {name}")
         embeddings = []
 
         for photo_path in photos[:5]:  # Максимум 5 фото
@@ -71,13 +71,13 @@ def regenerate_embeddings(photos_dir: str, model_name: str = "buffalo_s"):
 
             faces = model.get(img)
             if not faces:
-                print(f"  ⚠ Лицо не найдено: {photo_path.name}")
+                print(f"  WARNING Лицо не найдено: {photo_path.name}")
                 continue
 
             face = faces[0]
             emb = face.embedding / np.linalg.norm(face.embedding)
             embeddings.append(emb.astype(np.float32))
-            print(f"  ✓ {photo_path.name}")
+            print(f"  [OK] {photo_path.name}")
 
         if embeddings:
             # Получить старые metadata если есть
@@ -91,11 +91,11 @@ def regenerate_embeddings(photos_dir: str, model_name: str = "buffalo_s"):
             }
 
             new_db.add_identity(name, embeddings, metadata)
-            print(f"  ✓ Добавлено {len(embeddings)} embeddings")
+            print(f"  [OK] Добавлено {len(embeddings)} embeddings")
 
     # Сохранить новую БД
     new_db.save(db_path, passphrase=passphrase)
-    print(f"\n✅ БД сохранена: {len(new_db.list_identities())} пользователей")
+    print(f"\n[OK] БД сохранена: {len(new_db.list_identities())} пользователей")
     print(f"   Модель: {model_name}")
 
 if __name__ == "__main__":

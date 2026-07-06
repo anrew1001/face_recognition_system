@@ -35,11 +35,11 @@ def download_model():
 
     try:
         urllib.request.urlretrieve(ARCFACE_MODEL_URL, MODEL_PATH)
-        logger.info(f"✓ Download complete! Model saved to {MODEL_PATH}")
+        logger.info(f"[OK] Download complete! Model saved to {MODEL_PATH}")
         logger.info(f"Model size: {MODEL_PATH.stat().st_size / 1024 / 1024:.1f} MB")
         return True
     except Exception as e:
-        logger.error(f"✗ Download failed: {e}")
+        logger.error(f"[ERROR] Download failed: {e}")
         logger.error("")
         logger.error("Please download manually from:")
         logger.error(f"  {ARCFACE_MODEL_URL}")

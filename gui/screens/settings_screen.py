@@ -36,11 +36,11 @@ class SettingsScreen(BaseScreen):
     def __init__(self, parent, main_window):
         super().__init__(parent, main_window)
 
-        # ✅ Флаг для контроля когда срабатывает callback изменения модели
+        # [OK] Флаг для контроля когда срабатывает callback изменения модели
         # Используется чтобы избежать рекурсии при программной установке значения
         self._ignore_model_change_callback = False
 
-        # ✅ НОВОЕ: Управление Sync Server
+        # [OK] НОВОЕ: Управление Sync Server
         self.sync_server_process = None
         self.server_running = False
 
@@ -78,7 +78,7 @@ class SettingsScreen(BaseScreen):
         # Кнопка "Назад в меню" (слева)
         self.back_button = ctk.CTkButton(
             buttons_frame,
-            text="◀ Назад в меню",
+            text="Назад в меню",
             font=("Roboto", 16),
             height=50,
             fg_color=CYAN_ACCENT,
@@ -92,7 +92,7 @@ class SettingsScreen(BaseScreen):
         # Кнопка "Синхронизировать настройки" (справа)
         self.sync_button = ctk.CTkButton(
             buttons_frame,
-            text="📤 Синхронизировать",
+            text="Синхронизировать",
             font=("Roboto", 14, "bold"),
             height=40,
             fg_color=CYAN_ACCENT,
@@ -280,7 +280,7 @@ class SettingsScreen(BaseScreen):
         self.status_bar = StatusBar(self)
         self.status_bar.pack(side="bottom", fill="x")
 
-        # ✅ Скрываем надпись модели в настройках (дублируется с настройками)
+        # [OK] Скрываем надпись модели в настройках (дублируется с настройками)
         self.status_bar.model_label.pack_forget()
 
     def _create_setting_frame(self, parent):
@@ -368,7 +368,7 @@ class SettingsScreen(BaseScreen):
         for model, desc in model_descriptions:
             desc_label = ctk.CTkLabel(
                 descriptions_frame,
-                text=f"• {model}: {desc}",
+                text=f"- {model}: {desc}",
                 font=("Roboto", 11),
                 text_color="#888888",
                 anchor="w"
@@ -379,16 +379,8 @@ class SettingsScreen(BaseScreen):
         warning_frame = ctk.CTkFrame(section_frame, fg_color="#3A1F1F", corner_radius=8)
         warning_frame.pack(fill="x", padx=15, pady=(15, 15))
 
-        warning_icon = ctk.CTkLabel(
-            warning_frame,
-            text="⚠️",
-            font=("Roboto", 24),
-            text_color="#FF9800"
-        )
-        warning_icon.pack(side="left", padx=(10, 5), pady=10)
-
         warning_text_frame = ctk.CTkFrame(warning_frame, fg_color="transparent")
-        warning_text_frame.pack(side="left", fill="x", expand=True, padx=(5, 15), pady=10)
+        warning_text_frame.pack(side="left", fill="x", expand=True, padx=15, pady=10)
 
         warning_title = ctk.CTkLabel(
             warning_text_frame,
@@ -414,20 +406,12 @@ class SettingsScreen(BaseScreen):
         )
         warning_explanation.pack(anchor="w", pady=(5, 0))
 
-        # ✅ НОВОЕ: Информация о защите от несовместимости
+        # [OK] НОВОЕ: Информация о защите от несовместимости
         info_frame = ctk.CTkFrame(section_frame, fg_color="#1F3A3A", corner_radius=8)
         info_frame.pack(fill="x", padx=15, pady=(10, 0))
 
-        info_icon = ctk.CTkLabel(
-            info_frame,
-            text="ℹ️",
-            font=("Roboto", 20),
-            text_color="#4CAF50"
-        )
-        info_icon.pack(side="left", padx=(10, 5), pady=8)
-
         info_text_frame = ctk.CTkFrame(info_frame, fg_color="transparent")
-        info_text_frame.pack(side="left", fill="x", expand=True, padx=(5, 15), pady=8)
+        info_text_frame.pack(side="left", fill="x", expand=True, padx=15, pady=8)
 
         info_title = ctk.CTkLabel(
             info_text_frame,
@@ -551,7 +535,7 @@ class SettingsScreen(BaseScreen):
         # Заголовок
         title_label = ctk.CTkLabel(
             section_frame,
-            text="🌐 Управление Sync Server",
+            text="Управление Sync Server",
             font=("Roboto", 18, "bold"),
             text_color=LIGHT_TEXT
         )
@@ -583,7 +567,7 @@ class SettingsScreen(BaseScreen):
 
         self.server_status_label = ctk.CTkLabel(
             status_container,
-            text="● Не запущен",
+            text="Не запущен",
             font=("Roboto", 14),
             text_color="#FF9800"
         )
@@ -625,7 +609,7 @@ class SettingsScreen(BaseScreen):
 
         self.start_server_btn = ctk.CTkButton(
             buttons_container,
-            text="▶ Запустить сервер",
+            text="Запустить сервер",
             font=("Roboto", 14, "bold"),
             fg_color=GREEN_SUCCESS,
             hover_color="#2E7D32",
@@ -638,7 +622,7 @@ class SettingsScreen(BaseScreen):
 
         self.stop_server_btn = ctk.CTkButton(
             buttons_container,
-            text="⏹ Остановить сервер",
+            text="Остановить сервер",
             font=("Roboto", 14),
             fg_color=ERROR,
             hover_color="#B71C1C",
@@ -688,7 +672,7 @@ class SettingsScreen(BaseScreen):
         logger.info(f"Loading model from settings: {model_name}")
         logger.info(f"Current dropdown value BEFORE set: {self.model_option_menu.get()}")
 
-        # ✅ ИСПРАВЛЕНИЕ: Не вызываем callback при инициализации
+        # [OK] ИСПРАВЛЕНИЕ: Не вызываем callback при инициализации
         self._ignore_model_change_callback = True
         self.model_option_menu.set(model_name)
         self._ignore_model_change_callback = False
@@ -797,7 +781,7 @@ class SettingsScreen(BaseScreen):
         # Иконка предупреждения
         icon_label = ctk.CTkLabel(
             dialog,
-            text="🔒",
+            text="",
             font=("Roboto", 48)
         )
         icon_label.pack(pady=(20, 10))
@@ -862,7 +846,7 @@ class SettingsScreen(BaseScreen):
         # Кнопка "Перейти в Управление БД"
         db_button = ctk.CTkButton(
             button_frame,
-            text="📊 Управление БД",
+            text="Управление БД",
             font=("Roboto", 12, "bold"),
             fg_color=CYAN_ACCENT,
             hover_color=CYAN_HOVER,
@@ -902,7 +886,7 @@ class SettingsScreen(BaseScreen):
         Args:
             model_name: Название выбранной модели
         """
-        # ✅ Игнорируем callback если он вызван программно (при восстановлении старого значения)
+        # [OK] Игнорируем callback если он вызван программно (при восстановлении старого значения)
         if self._ignore_model_change_callback:
             logger.debug("Model change callback ignored (flag set)")
             return
@@ -913,7 +897,7 @@ class SettingsScreen(BaseScreen):
         logger.info(f"New model selected: {model_name}")
         logger.info(f"Old model in settings: {old_model}")
 
-        # ✅ ЗАЩИТА: Проверяем, не пуста ли БД
+        # [OK] ЗАЩИТА: Проверяем, не пуста ли БД
         db = IdentityDatabase(max_embeddings_per_identity=5)
         db_path = Path("data/identities.npz")
 
@@ -931,7 +915,7 @@ class SettingsScreen(BaseScreen):
             logger.warning(f"Could not load database for model check: {e}")
 
         identities_count = len(db.list_identities())
-        logger.info(f"🔍 Model change protection check: {identities_count} identities in DB")
+        logger.info(f" Model change protection check: {identities_count} identities in DB")
 
         # Если БД не пуста И модель изменилась - показываем диалог защиты
         if identities_count > 0 and model_name != old_model:
@@ -1003,7 +987,7 @@ class SettingsScreen(BaseScreen):
             error_msg: Сообщение об ошибке
         """
         # Разблокируем кнопку
-        self.sync_button.configure(state="normal", text="📤 Синхронизировать")
+        self.sync_button.configure(state="normal", text="Синхронизировать")
 
         if success:
             # Получаем временную метку из ответа
@@ -1040,7 +1024,7 @@ class SettingsScreen(BaseScreen):
         # Иконка успеха
         icon_label = ctk.CTkLabel(
             dialog,
-            text="✅",
+            text="[OK]",
             font=("Roboto", 48)
         )
         icon_label.pack(pady=(20, 10))
@@ -1092,7 +1076,7 @@ class SettingsScreen(BaseScreen):
         # Иконка ошибки
         icon_label = ctk.CTkLabel(
             dialog,
-            text="❌",
+            text="[ERROR]",
             font=("Roboto", 48)
         )
         icon_label.pack(pady=(20, 10))
@@ -1164,7 +1148,7 @@ class SettingsScreen(BaseScreen):
                     # Умножаем на 3 для комфортной скорости
                     scroll_amount = -int(event.delta * 3)
                 else:  # Windows
-                    # Колесико Windows: delta = ±120 на щелчок
+                    # Колесико Windows: delta = +/-120 на щелчок
                     scroll_amount = -int(event.delta / 40)  # Делим на 40 вместо 120 для более быстрой прокрутки
             elif hasattr(event, 'num'):
                 # Linux: Button-4 (вверх) и Button-5 (вниз)
@@ -1214,7 +1198,7 @@ class SettingsScreen(BaseScreen):
 
             # Обновляем UI
             self.server_status_label.configure(
-                text="● Запущен",
+                text="Запущен",
                 text_color=GREEN_SUCCESS
             )
             self.start_server_btn.configure(state="disabled")
@@ -1244,7 +1228,7 @@ class SettingsScreen(BaseScreen):
 
             # Обновляем UI
             self.server_status_label.configure(
-                text="● Не запущен",
+                text="Не запущен",
                 text_color="#FF9800"
             )
             self.start_server_btn.configure(state="normal")

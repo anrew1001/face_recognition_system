@@ -129,7 +129,7 @@ class MainMenuScreen(BaseScreen):
         self._create_secondary_button(
             content_frame,
             text="Регистрация",
-            icon="[+]",  # Текстовый placeholder
+            icon="",
             command=self._on_registration_click
         )
 
@@ -137,7 +137,7 @@ class MainMenuScreen(BaseScreen):
         self._create_secondary_button(
             content_frame,
             text="База данных",
-            icon="[DB]",  # Текстовый placeholder
+            icon="",
             command=self._on_database_click
         )
 
@@ -145,7 +145,7 @@ class MainMenuScreen(BaseScreen):
         self._create_secondary_button(
             content_frame,
             text="Настройки",
-            icon="[⚙]",  # Текстовый placeholder
+            icon="",
             command=self._on_settings_click,
             is_last=True
         )
@@ -168,7 +168,7 @@ class MainMenuScreen(BaseScreen):
         # Используем простой подход с текстом для избежания проблем с наложением
         button = ctk.CTkButton(
             parent,
-            text=f"{icon}  {text}",
+            text=f"{icon}  {text}" if icon else text,
             height=85,
             fg_color=TRANSPARENT,
             hover_color=SURFACE_ELEVATED,
@@ -240,7 +240,7 @@ class MainMenuScreen(BaseScreen):
         """Показывает главное меню и обновляет статус-бар."""
         super().show()
 
-        # ✅ ИСПРАВЛЕНО: Обновляем StatusBar при каждом показе главного меню
+        # [OK] ИСПРАВЛЕНО: Обновляем StatusBar при каждом показе главного меню
         # Это гарантирует, что модель всегда актуальная после изменений в настройках
         current_model = settings.get("model_name", "buffalo_l")
         self.status_bar.update_model_name(current_model)

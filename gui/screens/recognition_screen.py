@@ -125,7 +125,7 @@ class RecognitionScreen(BaseScreen):
         self.similarity_threshold = settings.get("similarity_threshold", 0.5)
         self.db_path = "data/identities.npz"
 
-        # ✅ УЛУЧШЕННЫЙ FPS tracking с скользящим средним
+        # [OK] УЛУЧШЕННЫЙ FPS tracking с скользящим средним
         self.fps_timestamps = deque(maxlen=30)  # Последние 30 кадров для точного подсчета
         self.current_fps = 0.0
         self.fps_update_counter = 0  # Обновляем UI каждые 10 кадров
@@ -154,7 +154,7 @@ class RecognitionScreen(BaseScreen):
 
         back_button = ctk.CTkButton(
             header_frame,
-            text="◀ Назад",
+            text="Назад",
             font=("Roboto", 14),
             fg_color=ACCENT_PRIMARY,
             hover_color=ACCENT_HOVER,
@@ -245,7 +245,7 @@ class RecognitionScreen(BaseScreen):
         )
         self.db_count_label.pack(pady=(5, 15), padx=15, anchor="w")
 
-        # ✅ НОВОЕ: Справочная информация для демонстрации
+        # [OK] НОВОЕ: Справочная информация для демонстрации
         help_card = ctk.CTkFrame(side_panel, fg_color=BG_TERTIARY, corner_radius=10)
         help_card.pack(fill="both", expand=True, padx=15, pady=(0, 15))
 
@@ -270,7 +270,7 @@ class RecognitionScreen(BaseScreen):
 
         green_label = ctk.CTkLabel(
             help_card,
-            text="🟢 Зеленый - ученик распознан",
+            text="Зеленый - ученик распознан",
             font=("Roboto", 11),
             text_color=TEXT_SECONDARY,
             anchor="w"
@@ -279,7 +279,7 @@ class RecognitionScreen(BaseScreen):
 
         orange_label = ctk.CTkLabel(
             help_card,
-            text="🟠 Оранжевый - неизвестен",
+            text="Оранжевый - неизвестен",
             font=("Roboto", 11),
             text_color=TEXT_SECONDARY,
             anchor="w"
@@ -288,7 +288,7 @@ class RecognitionScreen(BaseScreen):
 
         red_label = ctk.CTkLabel(
             help_card,
-            text="🔴 Красный - проверка живости",
+            text="Красный - проверка живости",
             font=("Roboto", 11),
             text_color=TEXT_SECONDARY,
             anchor="w"
@@ -307,7 +307,7 @@ class RecognitionScreen(BaseScreen):
 
         liveness_desc = ctk.CTkLabel(
             help_card,
-            text="• Требуется 2 моргания\n• Таймаут: 5 секунд\n• Индикатор над именем",
+            text="- Требуется 2 моргания\n- Таймаут: 5 секунд\n- Индикатор над именем",
             font=("Roboto", 11),
             text_color=TEXT_SECONDARY,
             anchor="w",
@@ -346,7 +346,7 @@ class RecognitionScreen(BaseScreen):
             from insightface.app import FaceAnalysis
 
             self.model = FaceAnalysis(
-                name=model_name,  # ✅ ИСПРАВЛЕНО: Теперь используем настройку, а не хардкод
+                name=model_name,  # [OK] ИСПРАВЛЕНО: Теперь используем настройку, а не хардкод
                 allowed_modules=['detection', 'recognition']
             )
             self.model.prepare(
@@ -356,11 +356,11 @@ class RecognitionScreen(BaseScreen):
             )
 
             logger.info(
-                f"✓ InsightFace loaded: model={model_name}, det_size={self.DETECTION_SIZE}, "
+                f"[OK] InsightFace loaded: model={model_name}, det_size={self.DETECTION_SIZE}, "
                 f"ctx_id={self.CTX_ID}"
             )
 
-            # ✅ ИСПРАВЛЕНИЕ: Сохраняем имя загруженной модели для отслеживания изменений
+            # [OK] ИСПРАВЛЕНИЕ: Сохраняем имя загруженной модели для отслеживания изменений
             self._loaded_model_name = model_name
             logger.info(f"Loaded model name saved: {self._loaded_model_name}")
 
@@ -607,7 +607,7 @@ class RecognitionScreen(BaseScreen):
         if display_mode == "full":
             # Полная информация: Имя + класс + сходство
             full_name = metadata.get("full_name", "Неизвестно")
-            class_name = metadata.get("class_name", "—")
+            class_name = metadata.get("class_name", "-")
 
             if show_similarity:
                 text = f"{full_name}\n{class_name} | {similarity:.3f}"
@@ -642,7 +642,7 @@ class RecognitionScreen(BaseScreen):
 
         # Используем кэшированные результаты детекции
         for idx, face in enumerate(self.cached_faces):
-            # ✅ ИСПРАВЛЕНИЕ: Масштабируем bbox к оригинальному кадру
+            # [OK] ИСПРАВЛЕНИЕ: Масштабируем bbox к оригинальному кадру
             x1, y1, x2, y2 = [int(v * self.cached_scale_factor) for v in face.bbox]
 
             # Гарантируем, что bbox внутри кадра
@@ -651,7 +651,7 @@ class RecognitionScreen(BaseScreen):
             x2 = max(0, min(x2, w))
             y2 = max(0, min(y2, h))
 
-            # ✅ ИСПРАВЛЕНИЕ: Используем кэшированные результаты сопоставления
+            # [OK] ИСПРАВЛЕНИЕ: Используем кэшированные результаты сопоставления
             match_text, match_color = self.cached_match_results.get(
                 idx, ("UNKNOWN", self.COLOR_UNKNOWN)
             )
@@ -717,7 +717,7 @@ class RecognitionScreen(BaseScreen):
 
         faces = filtered_faces
         self.cached_faces = faces
-        self.cached_scale_factor = scale_factor  # ✅ Сохраняем scale_factor для кэша
+        self.cached_scale_factor = scale_factor  # [OK] Сохраняем scale_factor для кэша
 
         # 2. Liveness detection (ОТКЛЮЧЕНО для производительности)
         # TODO: Можно включить позже с оптимизацией
@@ -749,7 +749,7 @@ class RecognitionScreen(BaseScreen):
         db_is_empty = len(self.db.list_identities()) == 0
 
         for idx, face in enumerate(faces):
-            # ✅ ИСПРАВЛЕНИЕ: Используем тот же метод нормализации что и в build_database.py и registration методах
+            # [OK] ИСПРАВЛЕНИЕ: Используем тот же метод нормализации что и в build_database.py и registration методах
             # Нормализуем с float64 для точности, потом конвертируем в float32
             # Это обеспечивает совместимость embeddings для matching
             norm = np.linalg.norm(face.embedding)
@@ -764,7 +764,7 @@ class RecognitionScreen(BaseScreen):
             match_color = self.COLOR_UNKNOWN
 
             if not db_is_empty:
-                # ✅ ИСПРАВЛЕНИЕ: Используем return_metadata=True для получения данных MESH
+                # [OK] ИСПРАВЛЕНИЕ: Используем return_metadata=True для получения данных MESH
                 match = self.db.find_match(
                     embedding,
                     threshold=self.similarity_threshold,
@@ -774,7 +774,7 @@ class RecognitionScreen(BaseScreen):
                 if match:
                     name, score, metadata = match
 
-                    # ✅ НОВОЕ: Форматируем текст на основе настроек
+                    # [OK] НОВОЕ: Форматируем текст на основе настроек
                     if metadata and "full_name" in metadata and "class_name" in metadata:
                         match_text = self._format_recognition_text(name, metadata, score)
                     else:
@@ -819,14 +819,14 @@ class RecognitionScreen(BaseScreen):
                 2,
             )
 
-            # ✅ НОВОЕ: Визуальный индикатор liveness detection
+            # [OK] НОВОЕ: Визуальный индикатор liveness detection
             # Отображаем liveness индикатор ВЫШЕ имени
             current_y_offset = y1 - 30  # Начинаем на 30px над bbox
 
             if self.use_liveness and self.liveness_detector:
                 # Определяем статус liveness для этого лица
                 if is_alive:
-                    liveness_text = "✓ ЖИВОЙ"
+                    liveness_text = "[OK] ЖИВОЙ"
                     liveness_color = self.COLOR_MATCH
                 else:
                     # Проверяем причину провала liveness
@@ -860,9 +860,9 @@ class RecognitionScreen(BaseScreen):
                     bg_color=(0, 0, 0),
                     padding=5
                 )
-            logger.debug("✓ Recognition label drawn")
+            logger.debug("[OK] Recognition label drawn")
 
-        # ✅ НОВОЕ: Отображение сообщения о пустой базе данных
+        # [OK] НОВОЕ: Отображение сообщения о пустой базе данных
         if db_is_empty and len(faces) == 0:
             h, w = frame.shape[:2]
             # Центрируем сообщение (приблизительно, т.к. не знаем точный размер текста заранее)
@@ -882,7 +882,7 @@ class RecognitionScreen(BaseScreen):
         # Обновляем StatusBar
         self.status_bar.update_faces_count(len(faces))
 
-        # ✅ ИСПРАВЛЕНИЕ: Сохраняем результаты в кэш для frame skipping
+        # [OK] ИСПРАВЛЕНИЕ: Сохраняем результаты в кэш для frame skipping
         self.cached_match_results = match_results
 
         return frame
@@ -902,7 +902,7 @@ class RecognitionScreen(BaseScreen):
                 self._stop_camera()
                 return
 
-            # ✅ УЛУЧШЕННЫЙ подсчет FPS с использованием cv2.getTickCount() для точности
+            # [OK] УЛУЧШЕННЫЙ подсчет FPS с использованием cv2.getTickCount() для точности
             current_tick = cv2.getTickCount()
             self.fps_timestamps.append(current_tick)
             self.frame_counter += 1
@@ -926,7 +926,7 @@ class RecognitionScreen(BaseScreen):
                 # Обновляем статистику в боковой панели
                 self._update_stats_display()
 
-            # ✅ ОПТИМИЗАЦИЯ: Frame skipping только если liveness ОТКЛЮЧЕН
+            # [OK] ОПТИМИЗАЦИЯ: Frame skipping только если liveness ОТКЛЮЧЕН
             # Если liveness включен - нужны ВСЕ кадры для детекции моргания (150-200мс = 3-6 кадров)
             # Если liveness отключен - можем пропускать кадры для производительности
             if self.use_liveness:
@@ -1048,7 +1048,7 @@ class RecognitionScreen(BaseScreen):
 
             self.is_running = True
 
-            # ✅ Сбрасываем FPS tracking
+            # [OK] Сбрасываем FPS tracking
             self.fps_timestamps.clear()
             self.current_fps = 0.0
             self.fps_update_counter = 0
@@ -1110,7 +1110,7 @@ class RecognitionScreen(BaseScreen):
         # Это гарантирует, что изменения настроек применяются без перезапуска
         self._reload_settings()
 
-        # ✅ ИСПРАВЛЕНИЕ: Проверяем, изменилась ли модель в настройках
+        # [OK] ИСПРАВЛЕНИЕ: Проверяем, изменилась ли модель в настройках
         # Если изменилась - перезагружаем модель (эмбеддинги от разных моделей несовместимы!)
         settings_model_name = settings.get("model_name", "buffalo_l")
         if self.model is not None and self._loaded_model_name != settings_model_name:
@@ -1130,18 +1130,18 @@ class RecognitionScreen(BaseScreen):
         if self.model is not None:
             self._reload_database()
 
-        # ✅ УПРОЩЕНО: Модель в Settings ВСЕГДА совпадает с БД благодаря защите в Settings
+        # [OK] УПРОЩЕНО: Модель в Settings ВСЕГДА совпадает с БД благодаря защите в Settings
         # Просто показываем текущую модель без проверок
         if hasattr(self, 'status_bar') and self.status_bar:
             # Также проверяем модель в БД для отладки
             if hasattr(self, 'db') and self.db:
                 db_model = self.db.get_database_model_name()
-                logger.info(f"🔍 RECOGNITION SCREEN MODEL CHECK:")
+                logger.info(f" RECOGNITION SCREEN MODEL CHECK:")
                 logger.info(f"  Settings model: {settings_model_name}")
                 logger.info(f"  Database model: {db_model}")
                 logger.info(f"  Loaded model: {self._loaded_model_name}")
                 if db_model and db_model != settings_model_name:
-                    logger.warning(f"⚠️  MODEL MISMATCH! DB has {db_model} but settings has {settings_model_name}")
+                    logger.warning(f"WARNING: MODEL MISMATCH! DB has {db_model} but settings has {settings_model_name}")
 
             self.status_bar.update_model_name(settings_model_name)
             logger.info(f"StatusBar updated with model: {settings_model_name}")

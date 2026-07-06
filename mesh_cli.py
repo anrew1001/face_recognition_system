@@ -42,10 +42,10 @@ class MeshRegistry:
                 self.save_registry()
                 return True
         except json.JSONDecodeError as e:
-            print(f"❌ ОШИБКА: Файл реестра поврежден: {e}")
+            print(f"[ERROR] ОШИБКА: Файл реестра поврежден: {e}")
             return False
         except Exception as e:
-            print(f"❌ ОШИБКА при загрузке реестра: {e}")
+            print(f"[ERROR] ОШИБКА при загрузке реестра: {e}")
             return False
 
     def save_registry(self) -> bool:
@@ -65,7 +65,7 @@ class MeshRegistry:
 
             return True
         except Exception as e:
-            print(f"❌ ОШИБКА при сохранении реестра: {e}")
+            print(f"[ERROR] ОШИБКА при сохранении реестра: {e}")
             return False
 
     def validate_mesh_id(self, mesh_id: str) -> bool:
@@ -83,22 +83,22 @@ class MeshRegistry:
         """Add a new student to the registry."""
         # Validate MESH ID format
         if not self.validate_mesh_id(mesh_id):
-            print("❌ ОШИБКА: MESH ID должен содержать только цифры (7-10 символов)")
+            print("[ERROR] ОШИБКА: MESH ID должен содержать только цифры (7-10 символов)")
             return False
 
         # Check if already exists
         if self.mesh_id_exists(mesh_id):
-            print(f"❌ ОШИБКА: Ученик с MESH ID {mesh_id} уже существует в реестре")
+            print(f"[ERROR] ОШИБКА: Ученик с MESH ID {mesh_id} уже существует в реестре")
             return False
 
         # Validate name
         if not full_name or len(full_name.strip()) < 3:
-            print("❌ ОШИБКА: ФИО должно содержать минимум 3 символа")
+            print("[ERROR] ОШИБКА: ФИО должно содержать минимум 3 символа")
             return False
 
         # Validate class
         if not class_name or len(class_name.strip()) < 1:
-            print("❌ ОШИБКА: Класс обязателен для заполнения")
+            print("[ERROR] ОШИБКА: Класс обязателен для заполнения")
             return False
 
         # Add student
@@ -111,7 +111,7 @@ class MeshRegistry:
         }
 
         if self.save_registry():
-            print(f"✅ УСПЕХ: Ученик {full_name} (MESH ID: {mesh_id}) добавлен в реестр")
+            print(f"[OK] УСПЕХ: Ученик {full_name} (MESH ID: {mesh_id}) добавлен в реестр")
             return True
 
         return False
@@ -123,20 +123,20 @@ class MeshRegistry:
     def update_student(self, mesh_id: str, full_name: str = None, class_name: str = None, notes: str = None) -> bool:
         """Update student information."""
         if not self.mesh_id_exists(mesh_id):
-            print(f"❌ ОШИБКА: Ученик с MESH ID {mesh_id} не найден")
+            print(f"[ERROR] ОШИБКА: Ученик с MESH ID {mesh_id} не найден")
             return False
 
         student = self.students[mesh_id]
 
         if full_name is not None:
             if len(full_name.strip()) < 3:
-                print("❌ ОШИБКА: ФИО должно содержать минимум 3 символа")
+                print("[ERROR] ОШИБКА: ФИО должно содержать минимум 3 символа")
                 return False
             student['full_name'] = full_name.strip()
 
         if class_name is not None:
             if len(class_name.strip()) < 1:
-                print("❌ ОШИБКА: Класс обязателен для заполнения")
+                print("[ERROR] ОШИБКА: Класс обязателен для заполнения")
                 return False
             student['class_name'] = class_name.strip()
 
@@ -146,7 +146,7 @@ class MeshRegistry:
         student['last_modified'] = datetime.now().isoformat()
 
         if self.save_registry():
-            print(f"✅ УСПЕХ: Данные ученика {student['full_name']} обновлены")
+            print(f"[OK] УСПЕХ: Данные ученика {student['full_name']} обновлены")
             return True
 
         return False
@@ -154,14 +154,14 @@ class MeshRegistry:
     def delete_student(self, mesh_id: str) -> bool:
         """Delete student from registry."""
         if not self.mesh_id_exists(mesh_id):
-            print(f"❌ ОШИБКА: Ученик с MESH ID {mesh_id} не найден")
+            print(f"[ERROR] ОШИБКА: Ученик с MESH ID {mesh_id} не найден")
             return False
 
         student = self.students[mesh_id]
         del self.students[mesh_id]
 
         if self.save_registry():
-            print(f"✅ УСПЕХ: Ученик {student['full_name']} удален из реестра")
+            print(f"[OK] УСПЕХ: Ученик {student['full_name']} удален из реестра")
             return True
 
         return False
@@ -174,7 +174,7 @@ class MeshRegistry:
     def import_from_csv(self, csv_file: str) -> tuple[int, int]:
         """Import students from CSV file. Returns (success_count, error_count)."""
         if not os.path.exists(csv_file):
-            print(f"❌ ОШИБКА: Файл {csv_file} не найден")
+            print(f"[ERROR] ОШИБКА: Файл {csv_file} не найден")
             return (0, 0)
 
         success_count = 0
@@ -187,7 +187,7 @@ class MeshRegistry:
                 # Validate headers
                 required_fields = {'mesh_id', 'full_name', 'class_name'}
                 if not required_fields.issubset(set(reader.fieldnames or [])):
-                    print(f"❌ ОШИБКА: CSV должен содержать поля: mesh_id, full_name, class_name")
+                    print(f"[ERROR] ОШИБКА: CSV должен содержать поля: mesh_id, full_name, class_name")
                     print(f"   Найдены поля: {', '.join(reader.fieldnames or [])}")
                     return (0, 0)
 
@@ -198,17 +198,17 @@ class MeshRegistry:
                     notes = row.get('notes', '').strip()
 
                     if not mesh_id or not full_name or not class_name:
-                        print(f"⚠️  Строка {row_num}: Пропущена (пустые обязательные поля)")
+                        print(f"WARNING: Строка {row_num}: Пропущена (пустые обязательные поля)")
                         error_count += 1
                         continue
 
                     if not self.validate_mesh_id(mesh_id):
-                        print(f"⚠️  Строка {row_num}: Неверный формат MESH ID: {mesh_id}")
+                        print(f"WARNING: Строка {row_num}: Неверный формат MESH ID: {mesh_id}")
                         error_count += 1
                         continue
 
                     if self.mesh_id_exists(mesh_id):
-                        print(f"⚠️  Строка {row_num}: MESH ID {mesh_id} уже существует")
+                        print(f"WARNING: Строка {row_num}: MESH ID {mesh_id} уже существует")
                         error_count += 1
                         continue
 
@@ -229,7 +229,7 @@ class MeshRegistry:
             return (success_count, error_count)
 
         except Exception as e:
-            print(f"❌ ОШИБКА при импорте: {e}")
+            print(f"[ERROR] ОШИБКА при импорте: {e}")
             return (success_count, error_count)
 
     def export_to_csv(self, csv_file: str) -> bool:
@@ -257,7 +257,7 @@ class MeshRegistry:
 
             return True
         except Exception as e:
-            print(f"❌ ОШИБКА при экспорте: {e}")
+            print(f"[ERROR] ОШИБКА при экспорте: {e}")
             return False
 
     def get_statistics(self) -> dict:
@@ -344,19 +344,19 @@ def add_new_student(registry: MeshRegistry):
     # Get MESH ID
     mesh_id = input("  MESH ID (7-10 цифр): ").strip()
     if not mesh_id:
-        print("\n❌ Отмена: MESH ID не может быть пустым\n")
+        print("\n[ERROR] Отмена: MESH ID не может быть пустым\n")
         return
 
     # Get full name
     full_name = input("  ФИО: ").strip()
     if not full_name:
-        print("\n❌ Отмена: ФИО не может быть пустым\n")
+        print("\n[ERROR] Отмена: ФИО не может быть пустым\n")
         return
 
     # Get class
     class_name = input("  Класс (например, 9А): ").strip()
     if not class_name:
-        print("\n❌ Отмена: Класс не может быть пустым\n")
+        print("\n[ERROR] Отмена: Класс не может быть пустым\n")
         return
 
     # Get notes (optional)
@@ -373,7 +373,7 @@ def add_new_student(registry: MeshRegistry):
 
     confirm = input("\n  Добавить этого ученика? (да/нет): ").strip().lower()
     if confirm not in ['да', 'yes', 'y', 'д']:
-        print("\n❌ Добавление отменено\n")
+        print("\n[ERROR] Добавление отменено\n")
         return
 
     print()
@@ -388,13 +388,13 @@ def find_student(registry: MeshRegistry):
     mesh_id = input("\n  Введите MESH ID: ").strip()
 
     if not mesh_id:
-        print("\n❌ MESH ID не может быть пустым\n")
+        print("\n[ERROR] MESH ID не может быть пустым\n")
         return
 
     student = registry.get_student(mesh_id)
 
     if not student:
-        print(f"\n❌ Ученик с MESH ID {mesh_id} не найден\n")
+        print(f"\n[ERROR] Ученик с MESH ID {mesh_id} не найден\n")
         return
 
     print("\n  НАЙДЕН:")
@@ -409,13 +409,13 @@ def update_student_info(registry: MeshRegistry):
     mesh_id = input("\n  Введите MESH ID ученика: ").strip()
 
     if not mesh_id:
-        print("\n❌ MESH ID не может быть пустым\n")
+        print("\n[ERROR] MESH ID не может быть пустым\n")
         return
 
     student = registry.get_student(mesh_id)
 
     if not student:
-        print(f"\n❌ Ученик с MESH ID {mesh_id} не найден\n")
+        print(f"\n[ERROR] Ученик с MESH ID {mesh_id} не найден\n")
         return
 
     print("\n  ТЕКУЩИЕ ДАННЫЕ:")
@@ -437,13 +437,13 @@ def update_student_info(registry: MeshRegistry):
         updates['notes'] = new_notes
 
     if not updates:
-        print("\n⚠️  Изменения не внесены\n")
+        print("\nWARNING: Изменения не внесены\n")
         return
 
     # Confirm
     confirm = input("\n  Подтвердить изменения? (да/нет): ").strip().lower()
     if confirm not in ['да', 'yes', 'y', 'д']:
-        print("\n❌ Обновление отменено\n")
+        print("\n[ERROR] Обновление отменено\n")
         return
 
     print()
@@ -458,35 +458,35 @@ def update_student_info(registry: MeshRegistry):
 
 def delete_student(registry: MeshRegistry):
     """Delete student from registry."""
-    print_header("⚠️  УДАЛЕНИЕ УЧЕНИКА ИЗ РЕЕСТРА")
+    print_header("WARNING: УДАЛЕНИЕ УЧЕНИКА ИЗ РЕЕСТРА")
 
     mesh_id = input("\n  Введите MESH ID ученика для удаления: ").strip()
 
     if not mesh_id:
-        print("\n❌ MESH ID не может быть пустым\n")
+        print("\n[ERROR] MESH ID не может быть пустым\n")
         return
 
     student = registry.get_student(mesh_id)
 
     if not student:
-        print(f"\n❌ Ученик с MESH ID {mesh_id} не найден\n")
+        print(f"\n[ERROR] Ученик с MESH ID {mesh_id} не найден\n")
         return
 
     print("\n  БУДЕТ УДАЛЕН:")
     print_student_info(student, detailed=False)
 
-    print("\n  ⚠️  ВНИМАНИЕ: Это действие нельзя отменить!")
+    print("\n  WARNING: ВНИМАНИЕ: Это действие нельзя отменить!")
     confirm = input("  Удалить этого ученика? (да/нет): ").strip().lower()
 
     if confirm not in ['да', 'yes', 'y', 'д']:
-        print("\n❌ Удаление отменено\n")
+        print("\n[ERROR] Удаление отменено\n")
         return
 
     # Double confirmation
     confirm2 = input("  Вы уверены? Введите 'УДАЛИТЬ' для подтверждения: ").strip()
 
     if confirm2 != 'УДАЛИТЬ':
-        print("\n❌ Удаление отменено\n")
+        print("\n[ERROR] Удаление отменено\n")
         return
 
     print()
@@ -505,7 +505,7 @@ def import_from_csv(registry: MeshRegistry):
     csv_file = input("  Путь к CSV файлу: ").strip()
 
     if not csv_file:
-        print("\n❌ Путь не может быть пустым\n")
+        print("\n[ERROR] Путь не может быть пустым\n")
         return
 
     print(f"\n  Импорт из {csv_file}...\n")
@@ -513,8 +513,8 @@ def import_from_csv(registry: MeshRegistry):
     success, errors = registry.import_from_csv(csv_file)
 
     print_separator('-')
-    print(f"  ✅ Успешно импортировано: {success}")
-    print(f"  ❌ Ошибок: {errors}")
+    print(f"  [OK] Успешно импортировано: {success}")
+    print(f"  [ERROR] Ошибок: {errors}")
     print_separator('-')
     print()
 
@@ -526,7 +526,7 @@ def export_to_csv(registry: MeshRegistry):
     students = registry.get_all_students()
 
     if not students:
-        print("\n❌ Реестр пуст. Нечего экспортировать.\n")
+        print("\n[ERROR] Реестр пуст. Нечего экспортировать.\n")
         return
 
     default_filename = f"mesh_export_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv"
@@ -541,7 +541,7 @@ def export_to_csv(registry: MeshRegistry):
     print(f"\n  Экспорт {len(students)} учеников в {csv_file}...")
 
     if registry.export_to_csv(csv_file):
-        print(f"  ✅ УСПЕХ: Экспортировано {len(students)} учеников\n")
+        print(f"  [OK] УСПЕХ: Экспортировано {len(students)} учеников\n")
     else:
         print("\n")
 
@@ -597,8 +597,8 @@ def main():
 
     registry = MeshRegistry()
 
-    print(f"  ✅ Загружено учеников: {len(registry.students)}")
-    print(f"  📁 Файл: {registry.registry_file}\n")
+    print(f"  [OK] Загружено учеников: {len(registry.students)}")
+    print(f"   Файл: {registry.registry_file}\n")
 
     while True:
         print_main_menu()
@@ -626,11 +626,11 @@ def main():
             print_header("ВЫХОД ИЗ ПРОГРАММЫ")
             print("\n  Сохранение данных...")
             registry.save_registry()
-            print("  ✅ Данные сохранены")
+            print("  [OK] Данные сохранены")
             print("  До свидания!\n")
             break
         else:
-            print("❌ Неверный выбор. Пожалуйста, выберите действие от 0 до 8.\n")
+            print("[ERROR] Неверный выбор. Пожалуйста, выберите действие от 0 до 8.\n")
 
         input("  Нажмите Enter для продолжения...")
         print("\n" * 2)
@@ -640,8 +640,8 @@ if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        print("\n\n  ⚠️  Программа прервана пользователем")
+        print("\n\n  WARNING: Программа прервана пользователем")
         print("  До свидания!\n")
     except Exception as e:
-        print(f"\n\n  ❌ КРИТИЧЕСКАЯ ОШИБКА: {e}")
+        print(f"\n\n  [ERROR] КРИТИЧЕСКАЯ ОШИБКА: {e}")
         print("  Пожалуйста, сообщите об этой ошибке разработчику.\n")

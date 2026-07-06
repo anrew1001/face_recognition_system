@@ -64,7 +64,7 @@ class ClientRecognitionEngine:
     # Текстовые константы для liveness
     TEXT_LIVENESS_BLINK = "Моргните"
     TEXT_LIVENESS_NO_EYES = "Глаза не видны"
-    TEXT_LIVENESS_PASS = "✓ ЖИВОЙ"
+    TEXT_LIVENESS_PASS = "[OK] ЖИВОЙ"
 
     def __init__(self, model_name: str = "buffalo_l", similarity_threshold: float = 0.5,
                  liveness_enabled: bool = False):

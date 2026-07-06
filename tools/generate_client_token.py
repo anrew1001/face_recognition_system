@@ -98,7 +98,7 @@ def save_clients(data: dict) -> None:
     if os.name != 'nt':  # Not Windows
         os.chmod(AUTHORIZED_CLIENTS_FILE, 0o600)  # rw-------
 
-    print(f"\n✓ Saved to: {AUTHORIZED_CLIENTS_FILE}")
+    print(f"\n[OK] Saved to: {AUTHORIZED_CLIENTS_FILE}")
 
 
 def generate_client_token(client_id: str, description: str = "") -> tuple:
@@ -116,7 +116,7 @@ def generate_client_token(client_id: str, description: str = "") -> tuple:
 
     # Check if client already exists
     if client_id in data['clients']:
-        print(f"\n⚠ WARNING: Client '{client_id}' already exists!")
+        print(f"\nWARNING: Client '{client_id}' already exists!")
         print(f"   Current description: {data['clients'][client_id].get('description', 'N/A')}")
         print(f"   Created at: {data['clients'][client_id].get('created_at', 'N/A')}")
 
@@ -162,7 +162,7 @@ def list_clients() -> None:
     print("=" * 80)
 
     for client_id, client_data in data['clients'].items():
-        status = "✓ Enabled" if client_data.get('enabled', True) else "✗ Disabled"
+        status = "[OK] Enabled" if client_data.get('enabled', True) else "[ERROR] Disabled"
         print(f"\n  Client ID: {client_id}")
         print(f"  Description: {client_data.get('description', 'N/A')}")
         print(f"  Status: {status}")
@@ -240,7 +240,7 @@ Examples:
     print("=" * 80)
     print(f"\nClient ID: {client_id}")
     print(f"Full Token: {full_token}")
-    print("\n⚠ IMPORTANT: Save this token securely!")
+    print("\nIMPORTANT: Save this token securely!")
     print("   This is the ONLY time the token secret will be shown.")
     print("\n" + "=" * 80)
     print("\nCONFIGURATION INSTRUCTIONS:")

@@ -1,0 +1,40 @@
+{
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-15.7.5-arm64-arm-64bit",
+    "processor": "arm",
+    "insightface": "0.7.3",
+    "model": "buffalo_sc",
+    "ctx_id": -1,
+    "det_size": [
+      320,
+      320
+    ],
+    "det_thresh": 0.6,
+    "max_process_dim": 640
+  },
+  "video": {
+    "video": "samples/Screen Recording 2026-05-01 at 22.07.37.mov",
+    "frames_processed": 199,
+    "warmup_frames": 1,
+    "aggregate": {
+      "runs": 199,
+      "mean_ms": 12.544111778894473,
+      "median_ms": 12.100375,
+      "p95_ms": 14.484691,
+      "min_ms": 11.834167,
+      "max_ms": 16.11325
+    },
+    "avg_fps": 79.71867738634988,
+    "median_fps": 82.64206687809262,
+    "frame_sizes": [
+      {
+        "input_h": 1302,
+        "input_w": 1194,
+        "proc_h": 640,
+        "proc_w": 586
+      }
+    ]
+  },
+  "benchmark_scope": "headless inference only, no GUI, no camera capture, no drawing, no database search"
+}

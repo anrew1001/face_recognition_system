@@ -18,7 +18,7 @@ from typing import Optional
 import cv2
 import customtkinter as ctk
 from PIL import Image, ImageTk
-from client.client_recognition import ClientRecognitionEngine
+# from client.client_recognition import ClientRecognitionEngine
 
 # Добавляем корневую директорию в PYTHONPATH
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -272,17 +272,17 @@ class ClientApp(ctk.CTk):
 
         self.connection_status_label = ctk.CTkLabel(
             connection_card,
-            text="[●] Подключено",
+            text="[] Подключено",
             font=("Helvetica", 12),
             text_color=SUCCESS,
             anchor="w"
         )
         self.connection_status_label.pack(pady=5, padx=15, anchor="w")
 
-        # ✅ НОВОЕ: Метка последней синхронизации
+        # [OK] НОВОЕ: Метка последней синхронизации
         self.last_sync_label = ctk.CTkLabel(
             connection_card,
-            text="Последняя синх.: —",
+            text="Последняя синх.: -",
             font=("Helvetica", 11),
             text_color=TEXT_SECONDARY,
             anchor="w"
@@ -313,7 +313,7 @@ class ClientApp(ctk.CTk):
         # Кнопки в меню
         # sync_menu_btn = ctk.CTkButton(
         #     self.menu_panel,
-        #     text="[↻] Синхронизировать",
+        #     text="[refresh] Синхронизировать",
         #     font=("Helvetica", 14),
         #     fg_color=ACCENT_PRIMARY,
         #     hover_color=ACCENT_HOVER,
@@ -371,7 +371,7 @@ class ClientApp(ctk.CTk):
         # Иконка ошибки
         error_icon = ctk.CTkLabel(
             center_frame,
-            text="⚠",
+            text="WARNING",
             font=("Helvetica", 72),
             text_color=ERROR
         )
@@ -458,7 +458,7 @@ class ClientApp(ctk.CTk):
         # Иконка ключа
         key_icon = ctk.CTkLabel(
             center_frame,
-            text="🔑",
+            text="",
             font=("Helvetica", 72)
         )
         key_icon.pack(pady=(0, 20))
@@ -724,12 +724,12 @@ class ClientApp(ctk.CTk):
         # Обновляем статус подключения
         if self.is_offline_mode:
             self.connection_status_label.configure(
-                text="[○] Автономный режим",
+                text="Автономный режим",
                 text_color=WARNING
             )
         else:
             self.connection_status_label.configure(
-                text="[●] Подключено",
+                text="[] Подключено",
                 text_color=SUCCESS
             )
 
@@ -868,7 +868,7 @@ class ClientApp(ctk.CTk):
         """
         logger.info(f"Sync complete: success={success}, message={message}")
 
-        # ✅ НОВОЕ: Обновляем метку последней синхронизации
+        # [OK] НОВОЕ: Обновляем метку последней синхронизации
         if success:
             from datetime import datetime
             now = datetime.now()
@@ -995,7 +995,7 @@ class ClientApp(ctk.CTk):
         # Заголовок
         title_label = ctk.CTkLabel(
             stats_container,
-            text="📊 Статистика сессии",
+            text="Статистика сессии",
             font=("Helvetica", 20, "bold"),
             text_color=TEXT_PRIMARY
         )
@@ -1075,7 +1075,7 @@ class ClientApp(ctk.CTk):
         # Кнопка синхронизации
         sync_button = ctk.CTkButton(
             button_container,
-            text="🔄 Синхронизировать данные",
+            text="Синхронизировать данные",
             font=("Helvetica", 14),
             fg_color=ACCENT_PRIMARY,
             hover_color=ACCENT_HOVER,
@@ -1088,7 +1088,7 @@ class ClientApp(ctk.CTk):
         # Кнопка статистики
         stats_button = ctk.CTkButton(
             button_container,
-            text="📊 Статистика",
+            text="Статистика",
             font=("Helvetica", 14),
             fg_color=ACCENT_PRIMARY,
             hover_color=ACCENT_HOVER,
@@ -1101,7 +1101,7 @@ class ClientApp(ctk.CTk):
         # Кнопка выхода
         exit_button = ctk.CTkButton(
             button_container,
-            text="🚪 Выход",
+            text="Выход",
             font=("Helvetica", 14),
             fg_color=WARNING,
             hover_color=ACCENT_HOVER,
@@ -1213,7 +1213,7 @@ class ClientApp(ctk.CTk):
         # Заголовок
         title_label = ctk.CTkLabel(
             stats_container,
-            text="📊 Статистика сессии",
+            text="Статистика сессии",
             font=("Helvetica", 22, "bold"),
             text_color=TEXT_PRIMARY
         )

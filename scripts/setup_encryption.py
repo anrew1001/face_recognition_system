@@ -62,21 +62,21 @@ class EncryptionSetup:
         backup_exists = self.backup_path.exists()
 
         logger.info(f"Unencrypted database: {self.unencrypted_path}")
-        logger.info(f"  Status: {'✓ EXISTS' if unenc_exists else '✗ Missing'}")
+        logger.info(f"  Status: {'[OK] EXISTS' if unenc_exists else '[ERROR] Missing'}")
         if unenc_exists:
             size = self.unencrypted_path.stat().st_size / 1024
             logger.info(f"  Size: {size:.1f} KB")
 
         logger.info("")
         logger.info(f"Encrypted database: {self.encrypted_path}")
-        logger.info(f"  Status: {'✓ EXISTS' if enc_exists else '✗ Missing'}")
+        logger.info(f"  Status: {'[OK] EXISTS' if enc_exists else '[ERROR] Missing'}")
         if enc_exists:
             size = self.encrypted_path.stat().st_size / 1024
             logger.info(f"  Size: {size:.1f} KB")
 
         logger.info("")
         logger.info(f"Backup: {self.backup_path}")
-        logger.info(f"  Status: {'✓ EXISTS' if backup_exists else '✗ Missing'}")
+        logger.info(f"  Status: {'[OK] EXISTS' if backup_exists else '[ERROR] Missing'}")
 
         logger.info("")
         if enc_exists and unenc_exists:
@@ -105,9 +105,9 @@ class EncryptionSetup:
         logger.info("Environment variable: FACE_DB_PASSPHRASE")
         passphrase = os.getenv("FACE_DB_PASSPHRASE")
         if passphrase:
-            logger.info(f"  Status: ✓ SET (value hidden for security)")
+            logger.info(f"  Status: [OK] SET (value hidden for security)")
         else:
-            logger.info(f"  Status: ✗ NOT SET")
+            logger.info(f"  Status: [ERROR] NOT SET")
 
         logger.info("=" * 60)
         logger.info("")
@@ -135,14 +135,14 @@ class EncryptionSetup:
             db = IdentityDatabase()
             db.load(str(self.unencrypted_path))
             identities = db.list_identities()
-            logger.info(f"✓ Loaded {len(identities)} identities")
+            logger.info(f"[OK] Loaded {len(identities)} identities")
             for name, count in identities.items():
                 logger.info(f"  - {name}: {count} embedding(s)")
 
             logger.info("")
             logger.info("Step 2: Saving with encryption...")
             db.save(str(self.db_path), passphrase=passphrase)
-            logger.info(f"✓ Database encrypted: {self.encrypted_path}")
+            logger.info(f"[OK] Database encrypted: {self.encrypted_path}")
 
             logger.info("")
             logger.info("Step 3: Verifying encryption...")
@@ -150,14 +150,14 @@ class EncryptionSetup:
             db_verify.load(str(self.db_path), passphrase=passphrase)
             identities_verify = db_verify.list_identities()
             if len(identities_verify) == len(identities):
-                logger.info(f"✓ Verification successful: {len(identities_verify)} identities")
+                logger.info(f"[OK] Verification successful: {len(identities_verify)} identities")
             else:
-                logger.error("✗ Identity count mismatch!")
+                logger.error("[ERROR] Identity count mismatch!")
                 return False
 
             logger.info("")
             logger.info("=" * 60)
-            logger.info("✓ Encryption Complete!")
+            logger.info("[OK] Encryption Complete!")
             logger.info("=" * 60)
             logger.info("")
             logger.info("Old file still exists: " + str(self.unencrypted_path))
@@ -197,11 +197,11 @@ class EncryptionSetup:
         try:
             logger.info(f"Removing: {self.unencrypted_path}")
             self.unencrypted_path.unlink()
-            logger.info("✓ Removed unencrypted database")
+            logger.info("[OK] Removed unencrypted database")
 
             logger.info("")
             logger.info("=" * 60)
-            logger.info("✓ Cleanup Complete!")
+            logger.info("[OK] Cleanup Complete!")
             logger.info("=" * 60)
             logger.info("")
             logger.info("Your encrypted database is ready:")
@@ -275,7 +275,7 @@ class EncryptionSetup:
             return success
 
         if self.encrypted_path.exists() and not self.unencrypted_path.exists():
-            logger.info("✓ Database is already encrypted and clean!")
+            logger.info("[OK] Database is already encrypted and clean!")
             return True
 
         return False

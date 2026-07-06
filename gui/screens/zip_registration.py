@@ -85,7 +85,7 @@ class ZIPRegistrationScreen(BaseScreen):
         # Иконка
         icon_label = ctk.CTkLabel(
             content,
-            text="📦",
+            text="",
             font=(CTK_FONT_FAMILY, 48)
         )
         icon_label.pack(pady=(0, SPACE_MD))
@@ -141,12 +141,12 @@ class ZIPRegistrationScreen(BaseScreen):
 
         # Текст инструкций
         instructions_text = (
-            "• Формат: ZIP архив\n"
-            "• Структура: Город/Школа/Класс/MESH_ID/фотографии\n"
-            "• Количество фото на ученика: ровно 3 штуки\n"
-            "• Форматы фото: JPG, JPEG, PNG\n"
-            "• Требование: на каждом фото должно быть одно лицо\n"
-            "• MESH ID должен существовать в реестре МЭШ"
+            "- Формат: ZIP архив\n"
+            "- Структура: Город/Школа/Класс/MESH_ID/фотографии\n"
+            "- Количество фото на ученика: ровно 3 штуки\n"
+            "- Форматы фото: JPG, JPEG, PNG\n"
+            "- Требование: на каждом фото должно быть одно лицо\n"
+            "- MESH ID должен существовать в реестре МЭШ"
         )
 
         inst_content = ctk.CTkLabel(
@@ -223,7 +223,7 @@ class ZIPRegistrationScreen(BaseScreen):
         self.update_idletasks()
 
         try:
-            # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Перезагружаем модель перед обработкой
+            # [OK] КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Перезагружаем модель перед обработкой
             # Это гарантирует что мы используем текущую модель из Settings, а не кешированную
             # (на случай если пользователь изменил модель после открытия экрана)
             current_model = settings.get("model_name", "buffalo_l")
@@ -255,14 +255,14 @@ class ZIPRegistrationScreen(BaseScreen):
             from insightface.app import FaceAnalysis
 
             self.model = FaceAnalysis(
-                name=model_name,  # ✅ ИСПРАВЛЕНО: Теперь используем настройку, а не хардкод
+                name=model_name,  # [OK] ИСПРАВЛЕНО: Теперь используем настройку, а не хардкод
                 allowed_modules=['detection', 'recognition']
             )
             self.model.prepare(ctx_id=-1, det_size=(320, 320))
-            logger.info(f"✓ Модель {model_name} загружена")
+            logger.info(f"[OK] Модель {model_name} загружена")
 
         except Exception as e:
-            logger.error(f"✗ Ошибка загрузки модели: {e}", exc_info=True)
+            logger.error(f"[ERROR] Ошибка загрузки модели: {e}", exc_info=True)
             raise
 
     def process_zip_file(self, zip_path):
@@ -406,7 +406,7 @@ class ZIPRegistrationScreen(BaseScreen):
                     for photo in valid_photos:
                         faces = self.model.get(photo)
                         if len(faces) > 0:
-                            # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Используем тот же метод нормализации что и в build_database.py
+                            # [OK] КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Используем тот же метод нормализации что и в build_database.py
                             # Нормализуем с float64 для точности, потом конвертируем в float32
                             # Это обеспечивает совместимость embeddings для matching
                             embedding = faces[0].embedding / np.linalg.norm(faces[0].embedding)
@@ -435,7 +435,7 @@ class ZIPRegistrationScreen(BaseScreen):
 
                     # Успех
                     results["success"].append(mesh_id)
-                    logger.info(f"✓ Зарегистрирован: {mesh_id} - {student_data['full_name']}")
+                    logger.info(f"[OK] Зарегистрирован: {mesh_id} - {student_data['full_name']}")
 
                 except Exception as e:
                     logger.error(f"Ошибка обработки {mesh_id}: {e}", exc_info=True)
@@ -446,7 +446,7 @@ class ZIPRegistrationScreen(BaseScreen):
 
         # Сохранить БД
         if len(results["success"]) > 0:
-            # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: ВСЕГДА обновляем model_name при добавлении пользователей
+            # [OK] КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: ВСЕГДА обновляем model_name при добавлении пользователей
             # Это гарантирует, что база данных отражает текущую модель из настроек
             current_model = settings.get("model_name", "buffalo_l")
             db_model = db.get_database_model_name()
@@ -458,21 +458,21 @@ class ZIPRegistrationScreen(BaseScreen):
 
             # Всегда обновляем model_name (не только для новых БД)
             db.set_global_metadata("model_name", current_model)
-            logger.info(f"✓ Set model_name to: {current_model}")
+            logger.info(f"[OK] Set model_name to: {current_model}")
 
             # Устанавливаем created_at только для новой БД
             if not db.get_global_metadata("created_at"):
                 from datetime import datetime
                 db.set_global_metadata("created_at", datetime.now().isoformat())
-                logger.info(f"✓ Set created_at for new database")
+                logger.info(f"[OK] Set created_at for new database")
 
             logger.info(f"Database model after update: {db.get_database_model_name()}")
             logger.info(f"DB global metadata after update: {db._global_metadata}")
             logger.info(f"==============================================")
 
             db.save(db_path, passphrase=passphrase)
-            logger.info(f"✓ База данных сохранена с {len(results['success'])} новыми учениками")
-            logger.info(f"✓ Saved with model: {current_model}")
+            logger.info(f"[OK] База данных сохранена с {len(results['success'])} новыми учениками")
+            logger.info(f"[OK] Saved with model: {current_model}")
 
         return results
 
@@ -591,8 +591,8 @@ class ZIPRegistrationScreen(BaseScreen):
         error_count = len(results["errors"])
 
         message = f"Обработка завершена!\n\n"
-        message += f"✓ Успешно зарегистрировано: {success_count}\n"
-        message += f"✗ Ошибок: {error_count}"
+        message += f"[OK] Успешно зарегистрировано: {success_count}\n"
+        message += f"[ERROR] Ошибок: {error_count}"
 
         if error_count > 0:
             message += "\n\nПодробности об ошибках:\n"
@@ -606,7 +606,7 @@ class ZIPRegistrationScreen(BaseScreen):
 
         # Показать toast
         if success_count > 0:
-            show_toast(self, f"✓ Зарегистрировано {success_count} учеников", "success")
+            show_toast(self, f"[OK] Зарегистрировано {success_count} учеников", "success")
 
         # Вернуться к выбору метода регистрации
         self.after(1000, self.go_back)

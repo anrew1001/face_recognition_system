@@ -1,14 +1,45 @@
-# Security
+# Security — keys, secrets, encrypted blobs
 *.key
+*.pem
 *.enc
+.env
+*.env
 .face_db_key
-#
-## Python & PyCharm
+
+# Python
 __pycache__/
 *.pyc
-.idea/
+*.pyo
 venv/
-#
-## Data
+.venv/
+.ipynb_checkpoints/
+
+# IDE / editor / OS junk
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+
+# Model weights — heavy, must not live in git history
+*.pt
+*.pth
+*.onnx
+models/
+
+# Embeddings / face databases / runtime data
 *.npz
-database/alenv automatically
+*.npy
+data/
+client/data/
+
+# Face photos & videos (test samples are heavy; real faces must never be committed)
+samples/
+
+# Personal data — student registry (ФИО)
+mesh_registry.json
+
+# Logs & runtime state
+*.log
+user_settings.json
+gui/screens/config/user_settings.json

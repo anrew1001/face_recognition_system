@@ -1,0 +1,65 @@
+{
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-15.7.5-arm64-arm-64bit",
+    "processor": "arm",
+    "insightface": "0.7.3",
+    "ctx_id": -1,
+    "det_size": [
+      320,
+      320
+    ],
+    "det_thresh": 0.6
+  },
+  "benchmark_scope": "headless model load only, no GUI, no camera capture, no drawing, no database search",
+  "results": [
+    {
+      "model": "buffalo_sc",
+      "runs": 5,
+      "mean_ms": 40.948141799999995,
+      "median_ms": 37.002625,
+      "p95_ms": 53.893933399999995,
+      "min_ms": 35.171875,
+      "max_ms": 57.655125,
+      "all_runs_ms": [
+        57.655125,
+        36.061917,
+        35.171875,
+        38.849167,
+        37.002625
+      ]
+    },
+    {
+      "model": "buffalo_s",
+      "runs": 5,
+      "mean_ms": 192.6845252,
+      "median_ms": 192.189875,
+      "p95_ms": 200.1265504,
+      "min_ms": 187.91425,
+      "max_ms": 201.819917,
+      "all_runs_ms": [
+        201.819917,
+        188.1455,
+        187.91425,
+        192.189875,
+        193.353084
+      ]
+    },
+    {
+      "model": "buffalo_l",
+      "runs": 5,
+      "mean_ms": 364.6516252,
+      "median_ms": 361.394834,
+      "p95_ms": 387.75286639999996,
+      "min_ms": 348.995709,
+      "max_ms": 392.263583,
+      "all_runs_ms": [
+        392.263583,
+        361.394834,
+        348.995709,
+        350.894,
+        369.71
+      ]
+    }
+  ]
+}

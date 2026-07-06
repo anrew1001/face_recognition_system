@@ -128,7 +128,7 @@ class BlinkDetector:
     def _compute_ear(self, eye_landmarks: np.ndarray) -> float:
         """Compute Eye Aspect Ratio for single eye.
 
-        Uses formula from Soukupová & Tereza (2016):
+        Uses formula from Soukupova & Tereza (2016):
         EAR = (||p2 - p6|| + ||p3 - p5||) / (2 * ||p1 - p4||)
 
         For 2-point eyes (horizontal and vertical eye points):

@@ -88,13 +88,13 @@ def check_disk_space(required_mb: int) -> bool:
         needed_mb = required_mb + 100
 
         if available_mb < needed_mb:
-            log_message(f"  ✗ Недостаточно места на диске: доступно {available_mb:.1f} MB, требуется {needed_mb:.1f} MB")
+            log_message(f"  [ERROR] Недостаточно места на диске: доступно {available_mb:.1f} MB, требуется {needed_mb:.1f} MB")
             return False
 
         return True
 
     except Exception as e:
-        log_message(f"  ⚠ Не удалось проверить место на диске: {e}")
+        log_message(f"  WARNING Не удалось проверить место на диске: {e}")
         return True  # Продолжаем попытку
 
 
@@ -112,7 +112,7 @@ def download_file(url: str, dest_path: Path, size_mb: int) -> bool:
     """
     for attempt in range(1, MAX_RETRIES + 1):
         try:
-            log_message(f"  → Попытка {attempt}/{MAX_RETRIES}...")
+            log_message(f"  -> Попытка {attempt}/{MAX_RETRIES}...")
 
             # Создаем директорию если не существует
             dest_path.parent.mkdir(parents=True, exist_ok=True)
@@ -144,17 +144,17 @@ def download_file(url: str, dest_path: Path, size_mb: int) -> bool:
             return True
 
         except requests.exceptions.RequestException as e:
-            log_message(f"  ✗ Ошибка сети: {e}")
+            log_message(f"  [ERROR] Ошибка сети: {e}")
             if attempt < MAX_RETRIES:
-                log_message(f"  ⏳ Повторная попытка через 2 секунды...")
+                log_message(f"   Повторная попытка через 2 секунды...")
                 import time
                 time.sleep(2)
             else:
-                log_message(f"  ✗ Не удалось скачать после {MAX_RETRIES} попыток")
+                log_message(f"  [ERROR] Не удалось скачать после {MAX_RETRIES} попыток")
                 return False
 
         except Exception as e:
-            log_message(f"  ✗ Ошибка: {e}")
+            log_message(f"  [ERROR] Ошибка: {e}")
             return False
 
     return False
@@ -173,7 +173,7 @@ def extract_zip(zip_path: Path, extract_to: Path, model_name: str) -> bool:
         True если успешно
     """
     try:
-        log_message(f"  → Извлечение...")
+        log_message(f"  -> Извлечение...")
 
         with zipfile.ZipFile(zip_path, 'r') as zip_ref:
             # Извлекаем в целевую директорию
@@ -181,11 +181,11 @@ def extract_zip(zip_path: Path, extract_to: Path, model_name: str) -> bool:
             model_dir.mkdir(parents=True, exist_ok=True)
             zip_ref.extractall(model_dir)
 
-        log_message(f"  ✓ Извлечено в {model_dir}")
+        log_message(f"  [OK] Извлечено в {model_dir}")
         return True
 
     except Exception as e:
-        log_message(f"  ✗ Ошибка извлечения: {e}")
+        log_message(f"  [ERROR] Ошибка извлечения: {e}")
         return False
 
 
@@ -200,41 +200,41 @@ def verify_model(model_name: str) -> bool:
         True если модель валидна
     """
     try:
-        log_message(f"  → Проверка модели...")
+        log_message(f"  -> Проверка модели...")
 
         model_dir = MODELS_DIR / model_name
 
         if not model_dir.exists():
-            log_message(f"  ✗ Директория модели не найдена: {model_dir}")
+            log_message(f"  [ERROR] Директория модели не найдена: {model_dir}")
             return False
 
         # Проверяем наличие .onnx файлов
         onnx_files = list(model_dir.rglob('*.onnx'))
 
         if len(onnx_files) == 0:
-            log_message(f"  ✗ Не найдены .onnx файлы в {model_dir}")
+            log_message(f"  [ERROR] Не найдены .onnx файлы в {model_dir}")
             return False
 
-        log_message(f"  ✓ Найдено {len(onnx_files)} .onnx файлов")
+        log_message(f"  [OK] Найдено {len(onnx_files)} .onnx файлов")
 
         # Пробуем загрузить модель через InsightFace
         try:
             from insightface.app import FaceAnalysis
 
-            log_message(f"  → Тестирование загрузки модели...")
+            log_message(f"  -> Тестирование загрузки модели...")
             app = FaceAnalysis(name=model_name, providers=['CPUExecutionProvider'])
             app.prepare(ctx_id=-1, det_size=(640, 640))
 
-            log_message(f"  ✓ Модель успешно загружается через InsightFace")
+            log_message(f"  [OK] Модель успешно загружается через InsightFace")
             return True
 
         except Exception as e:
-            log_message(f"  ⚠ Предупреждение: не удалось загрузить модель через InsightFace: {e}")
+            log_message(f"  WARNING: Предупреждение: не удалось загрузить модель через InsightFace: {e}")
             # Все равно считаем успешным если файлы присутствуют
             return True
 
     except Exception as e:
-        log_message(f"  ✗ Ошибка проверки: {e}")
+        log_message(f"  [ERROR] Ошибка проверки: {e}")
         return False
 
 
@@ -266,7 +266,7 @@ def check_installed_models():
 
     for model_name in MODELS.keys():
         exists = model_exists(model_name)
-        status = "✓ Установлена" if exists else "✗ Не установлена"
+        status = "[OK] Установлена" if exists else "[ERROR] Не установлена"
         print(f"  {model_name:12} {status}")
 
         if exists:
@@ -316,7 +316,7 @@ def download_model(model_name: str, config: dict, force: bool = False) -> bool:
 
     # Проверяем существующую установку
     if not force and model_exists(model_name):
-        log_message(f"  ✓ Модель {model_name} уже установлена (используйте --force для переустановки)")
+        log_message(f"  [OK] Модель {model_name} уже установлена (используйте --force для переустановки)")
         return True
 
     # Проверяем место на диске
@@ -333,20 +333,20 @@ def download_model(model_name: str, config: dict, force: bool = False) -> bool:
             print_manual_fallback(model_name, url)
             return False
 
-        log_message(f"  ✓ Скачивание завершено ({zip_path.stat().st_size / (1024*1024):.1f} MB)")
+        log_message(f"  [OK] Скачивание завершено ({zip_path.stat().st_size / (1024*1024):.1f} MB)")
 
         # Извлекаем
         if not extract_zip(zip_path, MODELS_DIR, model_name):
             return False
 
-        log_message(f"  ✓ Извлечение завершено")
+        log_message(f"  [OK] Извлечение завершено")
 
     # Проверяем установку
     if verify_model(model_name):
-        log_message(f"  ✓ {model_name} успешно установлена")
+        log_message(f"  [OK] {model_name} успешно установлена")
         return True
     else:
-        log_message(f"  ✗ {model_name} установлена с ошибками")
+        log_message(f"  [ERROR] {model_name} установлена с ошибками")
         return False
 
 
@@ -410,7 +410,7 @@ def main():
     log_message("="*60)
 
     for model_name, success in results.items():
-        status = "✓ Успешно" if success else "✗ Ошибка"
+        status = "[OK] Успешно" if success else "[ERROR] Ошибка"
         log_message(f"  {model_name}: {status}")
 
     successful = sum(1 for s in results.values() if s)

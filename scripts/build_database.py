@@ -19,15 +19,15 @@ def build_from_known(known_dir: str, output_path: str, model_name: str = "buffal
     print(f"\n{'='*70}")
     print(f"  BUILDING DATABASE WITH MODEL: {model_name}")
     print(f"{'='*70}")
-    print(f"🔧 Загрузка модели InsightFace: {model_name}")
+    print(f" Загрузка модели InsightFace: {model_name}")
     model = FaceAnalysis(name=model_name, allowed_modules=['detection', 'recognition'])
     model.prepare(ctx_id=-1, det_size=(640, 640))
-    print(f"✓ Модель {model_name} успешно загружена")
+    print(f"[OK] Модель {model_name} успешно загружена")
 
     # 2. Создать базу данных
     db = IdentityDatabase(max_embeddings_per_identity=5)
 
-    # 3. ✅ ЗАГРУЗИТЬ СУЩЕСТВУЮЩУЮ БАЗУ (если есть)
+    # 3. [OK] ЗАГРУЗИТЬ СУЩЕСТВУЮЩУЮ БАЗУ (если есть)
     output_file = Path(output_path)
     encrypted_path = output_file.with_suffix(output_file.suffix + '.enc')
 
@@ -41,11 +41,11 @@ def build_from_known(known_dir: str, output_path: str, model_name: str = "buffal
         try:
             db.load(output_path, passphrase=passphrase)
             existing_count = len(db.list_identities())
-            print(f"✓ Loaded existing database: {existing_count} identities")
+            print(f"[OK] Loaded existing database: {existing_count} identities")
             if existing_count > 0:
                 print(f"  Existing people: {', '.join(db.list_identities().keys())}")
         except Exception as e:
-            print(f"⚠ Could not load existing database: {e}")
+            print(f"WARNING Could not load existing database: {e}")
             print(f"  Creating new database...")
     else:
         print("No existing database found, creating new one")
@@ -62,14 +62,14 @@ def build_from_known(known_dir: str, output_path: str, model_name: str = "buffal
             try:
                 with open(name_file, 'r', encoding='utf-8') as f:
                     name = f.read().strip()
-                print(f"✓ Found name file: {name}")
+                print(f"[OK] Found name file: {name}")
             except Exception as e:
-                print(f"⚠ Could not read name file: {e}, using folder name")
+                print(f"WARNING Could not read name file: {e}, using folder name")
                 name = person_dir.name
         else:
             # Fallback: используем имя папки
             name = person_dir.name
-            print(f"⚠ No name file found, using folder name: {name}")
+            print(f"WARNING No name file found, using folder name: {name}")
 
         images = list(person_dir.glob("*.jpg")) + list(person_dir.glob("*.png"))
 
@@ -95,7 +95,7 @@ def build_from_known(known_dir: str, output_path: str, model_name: str = "buffal
             embeddings.append(emb.astype(np.float32))
 
             added_count += 1
-            print(f"✓ Processed {name}: {img_path.name}")
+            print(f"[OK] Processed {name}: {img_path.name}")
 
         # Add person with all embeddings and metadata
         if embeddings:
@@ -106,7 +106,7 @@ def build_from_known(known_dir: str, output_path: str, model_name: str = "buffal
                 "photos_count": len(embeddings)
             }
             db.add_identity(name, embeddings, metadata=metadata)
-            print(f"✓ Added identity '{name}' with {len(embeddings)} embeddings")
+            print(f"[OK] Added identity '{name}' with {len(embeddings)} embeddings")
 
     # 5. Статистика
     final_count = len(db.list_identities())
@@ -129,9 +129,9 @@ def build_from_known(known_dir: str, output_path: str, model_name: str = "buffal
     db.set_global_metadata("model_name", model_name)
     db.set_global_metadata("created_at", datetime.now().isoformat())
     db.set_global_metadata("total_identities", str(final_count))
-    print(f"✓ Установлена модель БД: {model_name}")
-    print(f"✓ Дата создания: {datetime.now().isoformat()}")
-    print(f"✓ Всего идентификаторов: {final_count}")
+    print(f"[OK] Установлена модель БД: {model_name}")
+    print(f"[OK] Дата создания: {datetime.now().isoformat()}")
+    print(f"[OK] Всего идентификаторов: {final_count}")
     print(f"{'='*70}")
 
     # 6. Сохранить
@@ -141,11 +141,11 @@ def build_from_known(known_dir: str, output_path: str, model_name: str = "buffal
     if passphrase:
         db.save(output_path, passphrase=passphrase)
         encrypted_path = Path(output_path).with_suffix(Path(output_path).suffix + '.enc')
-        print(f"✓ Encrypted database saved: {encrypted_path}")
+        print(f"[OK] Encrypted database saved: {encrypted_path}")
         print(f"  Model in database: {model_name}")
     else:
         db.save(output_path)
-        print(f"✓ Unencrypted database saved: {output_path}")
+        print(f"[OK] Unencrypted database saved: {output_path}")
         print(f"  Model in database: {model_name}")
     print(f"{'='*70}\n")
 

@@ -101,7 +101,7 @@ class DatabaseScreen(BaseScreen):
         # Кнопка "Назад в меню"
         back_button = ctk.CTkButton(
             header_frame,
-            text="◀ Назад в меню",
+            text="Назад в меню",
             font=("Roboto", 14),
             fg_color=CYAN_ACCENT,
             hover_color=CYAN_HOVER,
@@ -123,7 +123,7 @@ class DatabaseScreen(BaseScreen):
         # Кнопка удаления всех (справа, перед синхронизацией)
         self.delete_all_button = ctk.CTkButton(
             header_frame,
-            text="🗑️ Удалить всех",
+            text="Удалить всех",
             font=("Roboto", 14, "bold"),
             fg_color=RED_DANGER,
             hover_color="#A82835",
@@ -136,7 +136,7 @@ class DatabaseScreen(BaseScreen):
         # Кнопка синхронизации (справа)
         self.sync_db_button = ctk.CTkButton(
             header_frame,
-            text="📤 Синхронизировать БД",
+            text="Синхронизировать БД",
             font=("Roboto", 14, "bold"),
             fg_color=CYAN_ACCENT,
             hover_color=CYAN_HOVER,
@@ -191,7 +191,7 @@ class DatabaseScreen(BaseScreen):
 
         clear_button = ctk.CTkButton(
             search_frame,
-            text="✕",
+            text="X",
             width=32,
             height=32,
             font=("Roboto", 14),
@@ -429,7 +429,7 @@ class DatabaseScreen(BaseScreen):
         name_label.pack(fill="x", pady=(0, 5))
 
         # Метаданные
-        metadata_text = f"📊 Эмбеддингов: {embedding_count}  |  📅 Дата: —"
+        metadata_text = f" Эмбеддингов: {embedding_count}  |   Дата: -"
         metadata_label = ctk.CTkLabel(
             content_frame,
             text=metadata_text,
@@ -532,7 +532,7 @@ class DatabaseScreen(BaseScreen):
             str(embedding_count)
         )
 
-        # ✅ НОВОЕ: Информация о модели базы данных
+        # [OK] НОВОЕ: Информация о модели базы данных
         db_model = self.db.get_database_model_name()
         logger.info(f"=== IDENTITY CARD DEBUG ===")
         logger.info(f"Showing details for: {name}")
@@ -551,20 +551,20 @@ class DatabaseScreen(BaseScreen):
         self._create_info_row(
             info_card,
             "Дата создания:",
-            "—"
+            "-"
         )
 
         # Информация о дате обновления (недоступна)
         self._create_info_row(
             info_card,
             "Дата последнего обновления:",
-            "—"
+            "-"
         )
 
         # Пояснение о безопасности
         security_note = ctk.CTkLabel(
             info_card,
-            text="ℹ️ Исходные фотографии недоступны для просмотра.\n"
+            text="INFO Исходные фотографии недоступны для просмотра.\n"
                  "В базе хранятся только математические представления (эмбеддинги),\n"
                  "защищенные шифрованием AES-256-GCM.",
             font=("Roboto", 10),
@@ -576,7 +576,7 @@ class DatabaseScreen(BaseScreen):
         # Кнопка удаления
         delete_button = ctk.CTkButton(
             self.detail_content,
-            text="🗑️ Удалить идентичность",
+            text="Удалить идентичность",
             font=("Roboto", 14, "bold"),
             fg_color=RED_DANGER,
             hover_color="#A82835",
@@ -803,7 +803,7 @@ class DatabaseScreen(BaseScreen):
         # Заголовок с иконкой предупреждения
         header_label = ctk.CTkLabel(
             dialog,
-            text="⚠️  ВНИМАНИЕ",
+            text="WARNING: ВНИМАНИЕ",
             font=("Roboto", 16, "bold"),
             text_color=RED_DANGER
         )
@@ -822,7 +822,7 @@ class DatabaseScreen(BaseScreen):
         # Информация
         info_label = ctk.CTkLabel(
             dialog,
-            text=f"Будет удалено:\n• {identity_count} пользователей\n• {total_embeddings} эмбеддингов",
+            text=f"Будет удалено:\n- {identity_count} пользователей\n- {total_embeddings} эмбеддингов",
             font=("Roboto", 12),
             text_color=SECONDARY_TEXT,
             justify="center"
@@ -883,7 +883,7 @@ class DatabaseScreen(BaseScreen):
 
             logger.info(f"Deleting all {identity_count} identities from database...")
 
-            # ✅ ИСПРАВЛЕНИЕ: Удаляем все из базы данных, включая метаданные
+            # [OK] ИСПРАВЛЕНИЕ: Удаляем все из базы данных, включая метаданные
             with self.db._lock:
                 self.db._identities.clear()
                 self.db._fingerprints.clear()
@@ -933,7 +933,7 @@ class DatabaseScreen(BaseScreen):
             # Сообщение об ошибке
             error_label = ctk.CTkLabel(
                 error_dialog,
-                text="❌ Не удалось удалить все пользователей",
+                text="[ERROR] Не удалось удалить все пользователей",
                 font=("Roboto", 14, "bold"),
                 text_color=RED_DANGER
             )
@@ -983,7 +983,7 @@ class DatabaseScreen(BaseScreen):
         # Иконка успеха
         icon_label = ctk.CTkLabel(
             dialog,
-            text="✅",
+            text="[OK]",
             font=("Roboto", 48)
         )
         icon_label.pack(pady=(15, 10))
@@ -1032,7 +1032,7 @@ class DatabaseScreen(BaseScreen):
         db_path = Path(self.db_path)
         encrypted_path = db_path.with_suffix(db_path.suffix + '.enc')
 
-        file_size_str = "—"
+        file_size_str = "-"
         if encrypted_path.exists():
             file_size = encrypted_path.stat().st_size
             file_size_str = self._format_file_size(file_size)
@@ -1178,7 +1178,7 @@ class DatabaseScreen(BaseScreen):
             error_msg: Сообщение об ошибке
         """
         # Разблокируем кнопку
-        self.sync_db_button.configure(state="normal", text="📤 Синхронизировать БД")
+        self.sync_db_button.configure(state="normal", text="Синхронизировать БД")
 
         if success:
             # Получаем размер файла из ответа
@@ -1218,7 +1218,7 @@ class DatabaseScreen(BaseScreen):
         # Иконка успеха
         icon_label = ctk.CTkLabel(
             dialog,
-            text="✅",
+            text="[OK]",
             font=("Roboto", 48)
         )
         icon_label.pack(pady=(20, 10))
@@ -1279,7 +1279,7 @@ class DatabaseScreen(BaseScreen):
         # Иконка ошибки
         icon_label = ctk.CTkLabel(
             dialog,
-            text="❌",
+            text="[ERROR]",
             font=("Roboto", 48)
         )
         icon_label.pack(pady=(20, 10))
@@ -1384,7 +1384,7 @@ class DatabaseScreen(BaseScreen):
         """
         super().show()
 
-        # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Принудительно перезагружаем базу данных при каждом show()
+        # [OK] КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Принудительно перезагружаем базу данных при каждом show()
         # Это гарантирует, что мы всегда видим актуальную информацию после регистрации новых пользователей
         logger.info("=== DATABASE SCREEN SHOW() ===")
         logger.info("Reloading database to get fresh data...")
@@ -1401,7 +1401,7 @@ class DatabaseScreen(BaseScreen):
             # Обновляем статистику
             self._update_statistics()
 
-            # ✅ НОВОЕ: Отображаем модель базы данных в StatusBar
+            # [OK] НОВОЕ: Отображаем модель базы данных в StatusBar
             if db_model:
                 self.status_bar.update_model_name(db_model)
                 self.status_bar.update_status(f"База данных создана с моделью: {db_model}")

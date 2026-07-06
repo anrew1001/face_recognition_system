@@ -169,7 +169,7 @@ class PasswordRotator:
             with open(self.run_script_path, 'w', encoding='utf-8') as f:
                 f.write(new_content)
 
-            logger.info(f"✓ Updated {self.run_script_path} with new password")
+            logger.info(f"[OK] Updated {self.run_script_path} with new password")
             return True
 
         except Exception as e:
@@ -213,7 +213,7 @@ class PasswordRotator:
             raise PasswordRotationError(
                 f"Database not found at {self.db_path} or {self.encrypted_path}"
             )
-        logger.info("✓ Database found")
+        logger.info("[OK] Database found")
 
         # Step 2: Create backup
         logger.info("Step 2: Creating backup...")
@@ -225,7 +225,7 @@ class PasswordRotator:
             try:
                 import shutil
                 shutil.copy2(self.encrypted_path, backup_path)
-                logger.info(f"✓ Backup created: {backup_path}")
+                logger.info(f"[OK] Backup created: {backup_path}")
             except Exception as e:
                 raise PasswordRotationError(f"Failed to create backup: {e}")
 
@@ -235,7 +235,7 @@ class PasswordRotator:
             db = IdentityDatabase()
             db.load(str(self.db_path), passphrase=old_password)
             identities = db.list_identities()
-            logger.info(f"✓ Database loaded successfully")
+            logger.info(f"[OK] Database loaded successfully")
             logger.info(f"  Identities in database: {len(identities)}")
             for name, count in identities.items():
                 logger.info(f"    - {name}: {count} embedding(s)")
@@ -247,14 +247,14 @@ class PasswordRotator:
         # Step 4: Dry run check
         if dry_run:
             logger.info("DRY RUN: Would save with new password (not actually saving)")
-            logger.info("✓ Rotation would complete successfully")
+            logger.info("[OK] Rotation would complete successfully")
             return True
 
         # Step 5: Save with new password
         logger.info("Step 4: Saving database with new password...")
         try:
             db.save(str(self.db_path), passphrase=new_password)
-            logger.info(f"✓ Database saved with new password")
+            logger.info(f"[OK] Database saved with new password")
             logger.info(f"  Encrypted file: {self.encrypted_path}")
         except Exception as e:
             raise PasswordRotationError(
@@ -272,7 +272,7 @@ class PasswordRotator:
                     f"Identity count mismatch after rotation: "
                     f"{len(identities_verify)} != {len(identities)}"
                 )
-            logger.info(f"✓ New password verified successfully")
+            logger.info(f"[OK] New password verified successfully")
         except Exception as e:
             raise PasswordRotationError(
                 f"Failed to verify new password: {e}"
@@ -283,11 +283,11 @@ class PasswordRotator:
         try:
             db_old = IdentityDatabase()
             db_old.load(str(self.db_path), passphrase=old_password)
-            logger.warning("⚠ WARNING: Old password still works!")
+            logger.warning("WARNING: Old password still works!")
             logger.warning("This means the new password may not have been applied correctly.")
         except Exception:
             # Expected - old password should fail
-            logger.info("✓ Old password correctly rejected")
+            logger.info("[OK] Old password correctly rejected")
 
         # Step 8: Update run_encrypted.py if requested
         if update_run_script:
@@ -449,7 +449,7 @@ def main():
         logger.info("4. Keep backup files for 7 days before deletion")
         logger.info("")
         if not args.skip_run_script_update:
-            logger.info("✓ run_encrypted.py has been automatically updated!")
+            logger.info("[OK] run_encrypted.py has been automatically updated!")
 
         return 0
 

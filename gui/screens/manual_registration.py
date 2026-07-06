@@ -279,7 +279,7 @@ class ManualRegistrationScreen(BaseScreen):
 
         if not is_valid:
             self.student_info_label.configure(
-                text=f"✗ MESH ID не найден в реестре МЭШ",
+                text=f"[ERROR] MESH ID не найден в реестре МЭШ",
                 text_color=ERROR
             )
             return
@@ -301,7 +301,7 @@ class ManualRegistrationScreen(BaseScreen):
 
         if mesh_id in db.list_identities():
             self.student_info_label.configure(
-                text="✗ Ученик уже зарегистрирован в системе",
+                text="[ERROR] Ученик уже зарегистрирован в системе",
                 text_color=ERROR
             )
             return
@@ -311,7 +311,7 @@ class ManualRegistrationScreen(BaseScreen):
         self.student_info = result
 
         self.student_info_label.configure(
-            text=f"✓ {result['full_name']}, {result['class_name']}",
+            text=f"[OK] {result['full_name']}, {result['class_name']}",
             text_color=SUCCESS
         )
 
@@ -347,7 +347,7 @@ class ManualRegistrationScreen(BaseScreen):
 
             if not is_valid:
                 self.photo_slots[index].status_label.configure(
-                    text=f"✗ {error_msg}",
+                    text=f"[ERROR] {error_msg}",
                     text_color=ERROR
                 )
                 self.photo_valid[index] = False
@@ -361,7 +361,7 @@ class ManualRegistrationScreen(BaseScreen):
             # Обновить UI
             self.update_photo_preview(index, image)
             self.photo_slots[index].status_label.configure(
-                text="✓ Лицо обнаружено",
+                text="[OK] Лицо обнаружено",
                 text_color=SUCCESS
             )
 
@@ -372,7 +372,7 @@ class ManualRegistrationScreen(BaseScreen):
         except Exception as e:
             logger.error(f"Ошибка при выборе фото {index}: {e}", exc_info=True)
             self.photo_slots[index].status_label.configure(
-                text=f"✗ Ошибка: {str(e)}",
+                text=f"[ERROR] Ошибка: {str(e)}",
                 text_color=ERROR
             )
             self.photo_valid[index] = False
@@ -386,14 +386,14 @@ class ManualRegistrationScreen(BaseScreen):
             from insightface.app import FaceAnalysis
 
             self.model = FaceAnalysis(
-                name=model_name,  # ✅ ИСПРАВЛЕНО: Теперь используем настройку, а не хардкод
+                name=model_name,  # [OK] ИСПРАВЛЕНО: Теперь используем настройку, а не хардкод
                 allowed_modules=['detection', 'recognition']
             )
             self.model.prepare(ctx_id=-1, det_size=(320, 320))
-            logger.info(f"✓ Модель {model_name} загружена")
+            logger.info(f"[OK] Модель {model_name} загружена")
 
         except Exception as e:
-            logger.error(f"✗ Ошибка загрузки модели: {e}", exc_info=True)
+            logger.error(f"[ERROR] Ошибка загрузки модели: {e}", exc_info=True)
             messagebox.showerror("Ошибка", f"Не удалось загрузить модель распознавания: {e}")
             raise
 
@@ -435,7 +435,7 @@ class ManualRegistrationScreen(BaseScreen):
             messagebox.showerror("Ошибка", "Не все фотографии валидны")
             return
 
-        # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Перезагружаем модель перед регистрацией
+        # [OK] КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Перезагружаем модель перед регистрацией
         # Это гарантирует что мы используем текущую модель из Settings, а не кешированную
         # (на случай если пользователь изменил модель после выбора фоток)
         current_model = settings.get("model_name", "buffalo_l")
@@ -481,7 +481,7 @@ class ManualRegistrationScreen(BaseScreen):
             for image in self.photo_images:
                 faces = self.model.get(image)
                 if len(faces) > 0:
-                    # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Используем тот же метод нормализации что и в build_database.py
+                    # [OK] КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Используем тот же метод нормализации что и в build_database.py
                     # Нормализуем с float64 для точности, потом конвертируем в float32
                     # Это обеспечивает совместимость embeddings для matching
                     embedding = faces[0].embedding / np.linalg.norm(faces[0].embedding)
@@ -515,7 +515,7 @@ class ManualRegistrationScreen(BaseScreen):
             # Добавить нового ученика
             db.add_identity(self.current_mesh_id, embeddings, metadata)
 
-            # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: ВСЕГДА обновляем model_name при добавлении пользователей
+            # [OK] КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: ВСЕГДА обновляем model_name при добавлении пользователей
             # Это гарантирует, что база данных отражает текущую модель из настроек
             current_model = settings.get("model_name", "buffalo_l")
             db_model = db.get_database_model_name()
@@ -527,20 +527,20 @@ class ManualRegistrationScreen(BaseScreen):
 
             # Всегда обновляем model_name (не только для новых БД)
             db.set_global_metadata("model_name", current_model)
-            logger.info(f"✓ Set model_name to: {current_model}")
+            logger.info(f"[OK] Set model_name to: {current_model}")
 
             # Устанавливаем created_at только для новой БД
             if not db.get_global_metadata("created_at"):
                 from datetime import datetime
                 db.set_global_metadata("created_at", datetime.now().isoformat())
-                logger.info(f"✓ Set created_at for new database")
+                logger.info(f"[OK] Set created_at for new database")
 
             logger.info(f"Database model after update: {db.get_database_model_name()}")
             logger.info(f"DB global metadata after update: {db._global_metadata}")
             logger.info(f"==================================================")
 
             db.save(db_path, passphrase=passphrase)
-            logger.info(f"✓ Saved with model: {current_model}")
+            logger.info(f"[OK] Saved with model: {current_model}")
 
             self.loading_overlay.hide()
 
@@ -550,7 +550,7 @@ class ManualRegistrationScreen(BaseScreen):
             )
 
             # Показать toast
-            show_toast(self, f"✓ {self.student_info['full_name']} зарегистрирован", "success")
+            show_toast(self, f"[OK] {self.student_info['full_name']} зарегистрирован", "success")
 
             # Вернуться
             self.after(1000, self.go_back)

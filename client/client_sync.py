@@ -261,7 +261,7 @@ class ClientSyncManager:
                 self.on_sync_complete(False, msg)
             return False, msg
 
-        logger.info("✓ Encryption key downloaded successfully")
+        logger.info("[OK] Encryption key downloaded successfully")
 
         # 3. Загружаем конфигурацию
         logger.info("Step 2/3: Downloading configuration...")
@@ -273,7 +273,7 @@ class ClientSyncManager:
                 self.on_sync_complete(False, msg)
             return False, msg
 
-        logger.info("✓ Configuration downloaded successfully")
+        logger.info("[OK] Configuration downloaded successfully")
 
         # 4. Загружаем базу данных
         logger.info("Step 3/3: Downloading database...")
@@ -285,7 +285,7 @@ class ClientSyncManager:
                 self.on_sync_complete(False, msg)
             return False, msg
 
-        logger.info("✓ Database downloaded successfully")
+        logger.info("[OK] Database downloaded successfully")
 
         # Синхронизация успешна
         msg = "Синхронизация завершена успешно (ключ + конфигурация + БД)"

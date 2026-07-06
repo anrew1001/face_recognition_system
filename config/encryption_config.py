@@ -93,7 +93,7 @@ class EncryptionConfig:
                     with open(admin_key_path, 'r') as f:
                         passphrase = f.read().strip()
                         if passphrase:
-                            logger.info(f"✓ Loaded Admin key from {admin_key_path}")
+                            logger.info(f"[OK] Loaded Admin key from {admin_key_path}")
                             self._passphrase = passphrase
                             return self._passphrase
                 except Exception as e:
@@ -110,7 +110,7 @@ class EncryptionConfig:
                         f.write(self._passphrase)
                     if os.name != 'nt':  # Not Windows
                         os.chmod(admin_key_path, 0o600)  # rw-------
-                    logger.info(f"✓ Generated and saved new Admin key to {admin_key_path}")
+                    logger.info(f"[OK] Generated and saved new Admin key to {admin_key_path}")
                 except Exception as e:
                     logger.error(f"Failed to save Admin key: {e}")
                     raise
@@ -127,13 +127,13 @@ class EncryptionConfig:
                     with open(key_path, 'r') as f:
                         passphrase = f.read().strip()
                         if passphrase:
-                            logger.info(f"  ✓ Found and loaded Client key from {key_path}")
+                            logger.info(f"  [OK] Found and loaded Client key from {key_path}")
                             self._passphrase = passphrase
                             return self._passphrase
                 except Exception as e:
-                    logger.warning(f"  ✗ Failed to load key from {key_path}: {e}")
+                    logger.warning(f"  [ERROR] Failed to load key from {key_path}: {e}")
             else:
-                logger.info(f"  ✗ Key file not found at {key_path}")
+                logger.info(f"  [ERROR] Key file not found at {key_path}")
 
         # No key found in any Client location
         logger.warning("=" * 60)

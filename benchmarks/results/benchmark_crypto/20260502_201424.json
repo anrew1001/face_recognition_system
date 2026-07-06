@@ -1,0 +1,45 @@
+{
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-15.7.5-arm64-arm-64bit",
+    "processor": "arm",
+    "pbkdf2_iterations": 100000,
+    "aes_key_size_bytes": 32,
+    "sizes": [
+      "100.0KB"
+    ]
+  },
+  "benchmark_scope": "synthetic payloads only, no GUI, no camera capture, no drawing, no database search",
+  "results": [
+    {
+      "operation": "pbkdf2_derive",
+      "payload": "-",
+      "runs": 1,
+      "mean_ms": 224.304083,
+      "median_ms": 224.304083,
+      "p95_ms": 224.304083,
+      "min_ms": 224.304083,
+      "max_ms": 224.304083
+    },
+    {
+      "operation": "aes_gcm_encrypt",
+      "payload": "100.0KB",
+      "runs": 1,
+      "mean_ms": 67.672583,
+      "median_ms": 67.672583,
+      "p95_ms": 67.672583,
+      "min_ms": 67.672583,
+      "max_ms": 67.672583
+    },
+    {
+      "operation": "aes_gcm_decrypt",
+      "payload": "100.0KB",
+      "runs": 1,
+      "mean_ms": 53.181083,
+      "median_ms": 53.181083,
+      "p95_ms": 53.181083,
+      "min_ms": 53.181083,
+      "max_ms": 53.181083
+    }
+  ]
+}

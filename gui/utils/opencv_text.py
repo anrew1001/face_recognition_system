@@ -22,10 +22,10 @@ def find_system_font():
 
     for font_path in font_paths:
         if Path(font_path).exists():
-            logger.info(f"✓ Найден шрифт: {font_path}")
+            logger.info(f"[OK] Найден шрифт: {font_path}")
             return font_path
 
-    logger.warning("⚠ Системный шрифт не найден, используется default")
+    logger.warning("WARNING: Системный шрифт не найден, используется default")
     return None
 
 
@@ -66,12 +66,12 @@ def put_cyrillic_text(
         try:
             if font_path:
                 _font_cache[cache_key] = ImageFont.truetype(font_path, font_size)
-                logger.info(f"✓ Шрифт загружен: {font_size}px")
+                logger.info(f"[OK] Шрифт загружен: {font_size}px")
             else:
                 _font_cache[cache_key] = ImageFont.load_default()
-                logger.warning("⚠ Используется default шрифт")
+                logger.warning("WARNING: Используется default шрифт")
         except Exception as e:
-            logger.error(f"✗ Ошибка загрузки шрифта: {e}")
+            logger.error(f"[ERROR] Ошибка загрузки шрифта: {e}")
             _font_cache[cache_key] = ImageFont.load_default()
 
     font = _font_cache[cache_key]
@@ -95,7 +95,7 @@ def put_cyrillic_text(
     # Рисуем текст
     draw.text(position, text, font=font, fill=text_color_rgb)
 
-    logger.debug(f"✓ Текст отрисован успешно")
+    logger.debug(f"[OK] Текст отрисован успешно")
 
     # Конвертируем обратно в BGR
     img_bgr = cv2.cvtColor(np.array(img_pil), cv2.COLOR_RGB2BGR)

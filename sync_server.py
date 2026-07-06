@@ -302,7 +302,7 @@ def get_encryption_key():
         else:
             # No authentication - DEMO MODE
             logger.warning(
-                f"⚠️  DEMO MODE: Encryption key request without authentication from {request.remote_addr}"
+                f"WARNING: DEMO MODE: Encryption key request without authentication from {request.remote_addr}"
             )
             logger.warning("   For production, authentication MUST be enabled!")
 

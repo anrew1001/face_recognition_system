@@ -113,7 +113,7 @@ class RecognitionModel(ABC):
             ValueError: If image format is invalid or detection bbox is out of bounds.
 
         Guarantees:
-            - Returned EmbeddingResult.embedding has shape (embedding_dim,) and L2 norm ≈ 1.0
+            - Returned EmbeddingResult.embedding has shape (embedding_dim,) and L2 norm ~ 1.0
             - Returned EmbeddingResult.model_fingerprint matches self.info.fingerprint()
             - Result can be safely used for similarity computation via dot product
 
@@ -141,8 +141,8 @@ class RecognitionModel(ABC):
             - -1.0 = opposite (anti-correlated)
 
         Guarantees:
-            - Both inputs should be L2-normalized (norm ≈ 1.0)
-            - Uses dot product: cos_sim = emb1 · emb2
+            - Both inputs should be L2-normalized (norm ~ 1.0)
+            - Uses dot product: cos_sim = emb1 * emb2
 
         Note:
             For L2-normalized vectors, dot product equals cosine similarity.

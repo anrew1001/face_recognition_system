@@ -140,7 +140,7 @@ class RegistrationScreen(BaseScreen):
 
         back_button = ctk.CTkButton(
             header_frame,
-            text="◀ Назад",
+            text="Назад",
             font=("Roboto", 14),
             fg_color=ACCENT_PRIMARY,
             hover_color=ACCENT_HOVER,
@@ -223,7 +223,7 @@ class RegistrationScreen(BaseScreen):
         # Кнопка захвата кадра
         self.capture_button = ctk.CTkButton(
             control_panel,
-            text="📷 Захватить кадр",
+            text="Захватить кадр",
             font=("Roboto", 15, "bold"),
             fg_color=ACCENT_PRIMARY,
             hover_color=ACCENT_HOVER,
@@ -269,7 +269,7 @@ class RegistrationScreen(BaseScreen):
         # Кнопка сохранения в базу
         self.save_button = ctk.CTkButton(
             control_panel,
-            text="💾 Сохранить в базу",
+            text="Сохранить в базу",
             font=("Roboto", 15, "bold"),
             fg_color=SUCCESS,
             hover_color="#3DB8B0",
@@ -298,7 +298,7 @@ class RegistrationScreen(BaseScreen):
             from insightface.app import FaceAnalysis
 
             self.model = FaceAnalysis(
-                name=model_name,  # ✅ ИСПРАВЛЕНО: Теперь используем настройку, а не хардкод
+                name=model_name,  # [OK] ИСПРАВЛЕНО: Теперь используем настройку, а не хардкод
                 allowed_modules=['detection', 'recognition']
             )
             self.model.prepare(
@@ -307,7 +307,7 @@ class RegistrationScreen(BaseScreen):
             )
 
             logger.info(
-                f"✓ InsightFace loaded: model={model_name}, det_size={self.DETECTION_SIZE}, "
+                f"[OK] InsightFace loaded: model={model_name}, det_size={self.DETECTION_SIZE}, "
                 f"ctx_id={self.CTX_ID}"
             )
 
@@ -435,7 +435,7 @@ class RegistrationScreen(BaseScreen):
             color=message_color
         )
 
-        logger.debug("✓ Status text drawn successfully")
+        logger.debug("[OK] Status text drawn successfully")
 
         # 5. Обновляем StatusBar
         self.status_bar.update_faces_count(len(faces))
@@ -857,7 +857,7 @@ class RegistrationScreen(BaseScreen):
             else:
                 logger.warning("Encryption disabled - database will be saved unencrypted")
 
-            # ✅ КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Передаем model_name из настроек в build_database.py
+            # [OK] КРИТИЧЕСКОЕ ИСПРАВЛЕНИЕ: Передаем model_name из настроек в build_database.py
             # Это гарантирует, что база данных создается с правильной моделью
             logger.info(f"=== BUILD DATABASE DEBUG ===")
             logger.info(f"Reading settings file: {settings._config_path}")

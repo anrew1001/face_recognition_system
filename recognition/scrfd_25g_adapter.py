@@ -316,7 +316,7 @@ class SCRFD25GAdapter(RecognitionModel):
         SCRFD_2.5G_KPS outputs 15 tensors for 5 scales:
         - Outputs 0-4: scores (one per scale)
         - Outputs 5-9: bboxes (4 coords per anchor)
-        - Outputs 10-14: landmarks (10 values = 5 points × 2 coords)
+        - Outputs 10-14: landmarks (10 values = 5 points x 2 coords)
 
         Args:
             outputs: List of 15 output tensors from ONNX model.
@@ -352,7 +352,7 @@ class SCRFD25GAdapter(RecognitionModel):
             if grid_size * grid_size != num_anchors:
                 logger.warning(
                     f"Scale {scale_idx}: non-square grid {num_anchors}, "
-                    f"expected {grid_size}×{grid_size}"
+                    f"expected {grid_size}x{grid_size}"
                 )
                 # Try to proceed anyway
                 grid_h = grid_w = grid_size

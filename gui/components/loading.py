@@ -238,12 +238,12 @@ class ToastNotification(ctk.CTkFrame):
 
         # Иконка типа (текстовый placeholder)
         type_icons = {
-            "success": "✓",
-            "warning": "⚠",
-            "error": "✕",
-            "info": "ℹ"
+            "success": "[OK]",
+            "warning": "WARNING",
+            "error": "X",
+            "info": "INFO"
         }
-        icon_text = type_icons.get(type, "ℹ")
+        icon_text = type_icons.get(type, "INFO")
 
         icon_label = ctk.CTkLabel(
             content_frame,

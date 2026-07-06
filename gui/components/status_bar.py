@@ -29,7 +29,7 @@ class StatusBar(ctk.CTkFrame):
         self.update_faces_count(0)
         self.update_db_count(0)
         self.update_encryption_status(True)
-        # ✅ ИСПРАВЛЕНО: Читаем модель из настроек вместо хардкода
+        # [OK] ИСПРАВЛЕНО: Читаем модель из настроек вместо хардкода
         initial_model = settings.get("model_name", "buffalo_l")
         self.update_model_name(initial_model)
 
@@ -51,7 +51,7 @@ class StatusBar(ctk.CTkFrame):
         # Количество лиц на экране
         self.faces_label = ctk.CTkLabel(
             self.inner_frame,
-            text="👤 Лиц: 0",
+            text="Лиц: 0",
             font=("Roboto", 12),
             text_color=LIGHT_TEXT
         )
@@ -60,7 +60,7 @@ class StatusBar(ctk.CTkFrame):
         # Количество идентификаций в БД
         self.db_count_label = ctk.CTkLabel(
             self.inner_frame,
-            text="📊 База: 0",
+            text="База: 0",
             font=("Roboto", 12),
             text_color=CYAN_ACCENT
         )
@@ -69,7 +69,7 @@ class StatusBar(ctk.CTkFrame):
         # Статус шифрования
         self.encryption_label = ctk.CTkLabel(
             self.inner_frame,
-            text="🔒 Шифрование: Вкл",
+            text="Шифрование: Вкл",
             font=("Roboto", 12),
             text_color=GREEN_SUCCESS
         )
@@ -87,7 +87,7 @@ class StatusBar(ctk.CTkFrame):
         # Название модели (начальное значение будет установлено в __init__)
         self.model_label = ctk.CTkLabel(
             self.inner_frame,
-            text="Модель: загрузка...",  # ✅ Временное значение, будет заменено
+            text="Модель: загрузка...",  # [OK] Временное значение, будет заменено
             font=("Roboto", 12),
             text_color=LIGHT_TEXT
         )
@@ -109,7 +109,7 @@ class StatusBar(ctk.CTkFrame):
         Args:
             count: Количество лиц
         """
-        self.faces_label.configure(text=f"👤 Лиц: {count}")
+        self.faces_label.configure(text=f"Лиц: {count}")
 
     def update_db_count(self, count: int):
         """
@@ -118,7 +118,7 @@ class StatusBar(ctk.CTkFrame):
         Args:
             count: Количество записей в БД
         """
-        self.db_count_label.configure(text=f"📊 База: {count}")
+        self.db_count_label.configure(text=f"База: {count}")
 
     def update_encryption_status(self, enabled: bool):
         """
@@ -130,7 +130,7 @@ class StatusBar(ctk.CTkFrame):
         status_text = "Вкл" if enabled else "Выкл"
         color = GREEN_SUCCESS if enabled else LIGHT_TEXT
         self.encryption_label.configure(
-            text=f"🔒 Шифрование: {status_text}",
+            text=f"Шифрование: {status_text}",
             text_color=color
         )
 

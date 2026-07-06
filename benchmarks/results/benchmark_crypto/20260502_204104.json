@@ -1,0 +1,87 @@
+{
+  "environment": {
+    "python": "3.12.10",
+    "platform": "macOS-15.7.5-arm64-arm-64bit",
+    "processor": "arm",
+    "pbkdf2_iterations": 100000,
+    "aes_key_size_bytes": 32,
+    "sizes": [
+      "100.0KB",
+      "1.0MB",
+      "5.0MB"
+    ]
+  },
+  "benchmark_scope": "synthetic payloads only, no GUI, no camera capture, no drawing, no database search",
+  "results": [
+    {
+      "operation": "pbkdf2_derive",
+      "payload": "-",
+      "runs": 10,
+      "mean_ms": 26.676624999999994,
+      "median_ms": 26.255271,
+      "p95_ms": 28.343008449999996,
+      "min_ms": 26.068833,
+      "max_ms": 29.566333
+    },
+    {
+      "operation": "aes_gcm_encrypt",
+      "payload": "100.0KB",
+      "runs": 10,
+      "mean_ms": 26.5872711,
+      "median_ms": 26.400646000000002,
+      "p95_ms": 27.512323099999996,
+      "min_ms": 26.200875,
+      "max_ms": 28.230542
+    },
+    {
+      "operation": "aes_gcm_decrypt",
+      "payload": "100.0KB",
+      "runs": 10,
+      "mean_ms": 26.200791699999996,
+      "median_ms": 26.1821875,
+      "p95_ms": 26.3484795,
+      "min_ms": 26.0685,
+      "max_ms": 26.373792
+    },
+    {
+      "operation": "aes_gcm_encrypt",
+      "payload": "1.0MB",
+      "runs": 10,
+      "mean_ms": 26.4589959,
+      "median_ms": 26.4758125,
+      "p95_ms": 26.53151265,
+      "min_ms": 26.343042,
+      "max_ms": 26.537625
+    },
+    {
+      "operation": "aes_gcm_decrypt",
+      "payload": "1.0MB",
+      "runs": 10,
+      "mean_ms": 26.380170899999996,
+      "median_ms": 26.363979,
+      "p95_ms": 26.54019795,
+      "min_ms": 26.18625,
+      "max_ms": 26.566167
+    },
+    {
+      "operation": "aes_gcm_encrypt",
+      "payload": "5.0MB",
+      "runs": 10,
+      "mean_ms": 27.8859417,
+      "median_ms": 27.8810625,
+      "p95_ms": 27.9820753,
+      "min_ms": 27.746,
+      "max_ms": 27.986875
+    },
+    {
+      "operation": "aes_gcm_decrypt",
+      "payload": "5.0MB",
+      "runs": 10,
+      "mean_ms": 28.093075000000006,
+      "median_ms": 28.060521,
+      "p95_ms": 28.3334288,
+      "min_ms": 27.77875,
+      "max_ms": 28.360166
+    }
+  ]
+}

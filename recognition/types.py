@@ -90,7 +90,7 @@ class EmbeddingResult:
         model_fingerprint: Fingerprint of the model that computed this embedding.
 
     Guarantees:
-        - embedding is L2-normalized (np.linalg.norm(embedding) ≈ 1.0)
+        - embedding is L2-normalized (np.linalg.norm(embedding) ~ 1.0)
         - Can be safely used for similarity computation via dot product
 
     Raises:
